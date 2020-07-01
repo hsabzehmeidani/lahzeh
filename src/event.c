@@ -1,0 +1,79 @@
+/* In the name of Allah */
+/**
+ * @file event.c
+ * @copyright (C) 2020-2021 Hossein Sabzehmeidani
+ * @license GNU General Public License (GPLv3+)
+ */
+
+#include "lahzeh.h"
+
+static void
+print_event (const char *line, const char *opening, const char *closing)
+{
+    const char *start = strstr (line, opening);
+    if (start == NULL)
+    {
+        return;
+    }
+    start += strlen (opening);
+    const char *end = strstr (start, closing);
+    if (end != NULL)
+    {
+        fwrite (start, 1, (size_t) (end - start), stdout);
+        putchar ('\n');
+    }
+}
+
+void
+event (struct locale l, struct date d, const char *calendar)
+{
+    if (d.month < 1 || d.month > 12 || d.day < 1 || d.day > 31)
+    {
+        return;
+    }
+
+    char month_open[16], month_close[16], day_open[16], day_close[16];
+    snprintf (month_open, sizeof month_open, "<M%d>", d.month);
+    snprintf (month_close, sizeof month_close, "</M%d>", d.month);
+    snprintf (day_open, sizeof day_open, "<D%d>", d.day);
+    snprintf (day_close, sizeof day_close, "</D%d>", d.day);
+
+    char file[LEN_FILE];
+    snprintf (file, sizeof file, "%s/res/events/%s/%s.xml", path, l.country, calendar);
+    FILE *stream = fopen (file, "r");
+    if (stream == NULL)
+    {
+        return;
+    }
+
+    char *line = NULL;
+    size_t capacity = 0;
+    bool in_month = false;
+    bool last_friday_of_ramadan = strcmp (calendar, "LH") == 0
+            && d.month == 9 && d.week == 5
+            && d.day + 7 > lunar_hijri_month_length (d.year, d.month);
+
+    /* Each event in the bundled data occupies a single XML line. */
+    while (getline (&line, &capacity, stream) >= 0)
+    {
+        if (strstr (line, month_open) != NULL)
+        {
+            in_month = true;
+        }
+        if (in_month)
+        {
+            if (last_friday_of_ramadan)
+            {
+                print_event (line, "<D_J>", "</D_J>");
+            }
+            print_event (line, day_open, day_close);
+            if (strstr (line, month_close) != NULL)
+            {
+                break;
+            }
+        }
+    }
+
+    free (line);
+    fclose (stream);
+}

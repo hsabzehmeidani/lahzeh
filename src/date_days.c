@@ -1,0 +1,78 @@
+/* In the name of Allah */
+/**
+ * @file date_days.c
+ * @copyright (C) 2020-2021 Hossein Sabzehmeidani
+ * @license GNU General Public License (GPLv3+)
+ */
+
+#include "lahzeh.h"
+
+int
+solar_hijri_month_length (int year, int month)
+{
+    if (month <= 6)
+    {
+        return 31;
+    }
+    return month == 12 ? 29 + solar_hijri_leap (year) : 30;
+}
+
+int
+lunar_hijri_month_length (int year, int month)
+{
+    struct crescent data;
+    if (strcmp (country_crescent, "IR") == 0
+            && lunar_hijri_crescent (year, &data))
+    {
+        return data.month[month - 1];
+    }
+    return 29 + (month % 2 == 1 || (month == 12 && lunar_hijri_leap (year)));
+}
+
+int
+gregorian_month_length (int year, int month)
+{
+    static const int lengths[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+    return lengths[month - 1] + (month == 2 && gregorian_leap (year));
+}
+
+static int
+days_before_month (struct date d, int (*month_length) (int, int))
+{
+    int days = 0;
+    for (int month = 1; month < d.month; month++)
+    {
+        days += month_length (d.year, month);
+    }
+    return days;
+}
+
+int
+solar_hijri_days (struct date d)
+{
+    int days = d.day + days_before_month (d, solar_hijri_month_length);
+    for (int year = 1; year < d.year; year++)
+    {
+        days += 365 + solar_hijri_leap (year);
+    }
+    return days;
+}
+
+int
+lunar_hijri_days (struct date d)
+{
+    int days = d.day + days_before_month (d, lunar_hijri_month_length);
+    for (int year = 1; year < d.year; year++)
+    {
+        days += 354 + lunar_hijri_leap (year);
+    }
+    return days;
+}
+
+int
+gregorian_days (struct date d)
+{
+    int years = d.year - 1;
+    return years * 365 + years / 4 - years / 100 + years / 400
+            + days_before_month (d, gregorian_month_length) + d.day;
+}
