@@ -1,0 +1,7 @@
+# Build products
+/bin/
+
+# Python test caches and editor backup files
+__pycache__/
+*.pyc
+*~
