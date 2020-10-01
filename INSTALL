@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+
+script_path=$(readlink -f -- "${BASH_SOURCE[0]}")
+project_dir=${script_path%/*}
+
+if ! command -v make >/dev/null 2>&1; then
+    printf 'GNU Make is required to build Lahzeh. See README.md for dependencies.\n' >&2
+    exit 1
+fi
+
+exec make -C "$project_dir" "$@"
