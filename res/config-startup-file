@@ -1,0 +1,8 @@
+# AppRun and the installed command locate the bundled resources automatically.
+# Set path if you run the binary directly from another working directory.
+# path   = /path/to/lahzeh
+dformat  = WWWW DD MMMM YYYY
+country  = IR
+language = fa
+charset  = UTF-8
+timezone = Asia/Tehran
