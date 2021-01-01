@@ -1,0 +1,205 @@
+# Arabic translations for Lahzeh.
+# Copyright (C) 2020 Hossein Sabzehmeidani
+# This file is distributed under the same license as Lahzeh.
+# User <H.Sabzehmeidani@chmail.ir>, 2020.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Lahzeh\n"
+"Report-Msgid-Bugs-To: https://github.com/hsabzehmeidani/lahzeh/issues\n"
+"POT-Creation-Date: 2026-12-26 12:39-0500\n"
+"PO-Revision-Date: 2020-06-11 18:29+0430\n"
+"Last-Translator: User <H.Sabzehmeidani@chmail.ir>\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 2.3.1\n"
+
+#: ../../src/date.c
+#, fuzzy
+msgid "Aba"
+msgstr "الأربعاء"
+
+#: ../../src/date.c
+msgid "Ah"
+msgstr "أح"
+
+#: ../../src/date.c
+#, fuzzy
+msgid "Apr"
+msgstr "أر"
+
+#: ../../src/date.c
+msgid "Ar"
+msgstr "أر"
+
+#: ../../src/date.c
+msgid "It"
+msgstr "إث"
+
+#: ../../src/date.c
+msgid "Ju"
+msgstr "جم"
+
+#: ../../src/date.c
+msgid "JuA"
+msgstr "جم۱"
+
+#: ../../src/date.c
+msgid "JuT"
+msgstr "جم۲"
+
+#: ../../src/date.c
+#, fuzzy
+msgid "Jul"
+msgstr "جم"
+
+#: ../../src/date.c
+msgid "Jumada-alAwwal"
+msgstr "جمادی الاول"
+
+#: ../../src/date.c
+msgid "Jumada-athThani"
+msgstr "جمادی الثانی"
+
+#: ../../src/date.c
+#, fuzzy
+msgid "Jun"
+msgstr "جم"
+
+#: ../../src/date.c
+msgid "Kh"
+msgstr "خم"
+
+#: ../../src/date.c
+#, fuzzy
+msgid "Kho"
+msgstr "خم"
+
+#: ../../src/date.c
+#, fuzzy
+msgid "Meh"
+msgstr "محر"
+
+#: ../../src/date.c
+msgid "Muh"
+msgstr "محر"
+
+#: ../../src/date.c
+msgid "Muharram"
+msgstr "محرم"
+
+#: ../../src/date.c
+msgid "RaA"
+msgstr "رب۱"
+
+#: ../../src/date.c
+msgid "RaT"
+msgstr "رب۲"
+
+#: ../../src/date.c
+msgid "Rabi-alAwwal"
+msgstr "ربیع الاول"
+
+#: ../../src/date.c
+msgid "Rabi-athThani"
+msgstr "ربیع الثانی"
+
+#: ../../src/date.c
+msgid "Raj"
+msgstr "رجب"
+
+#: ../../src/date.c
+msgid "Rajab"
+msgstr "رجب"
+
+#: ../../src/date.c
+msgid "Ram"
+msgstr "رمض"
+
+#: ../../src/date.c
+msgid "Ramadan"
+msgstr "رمضان"
+
+#: ../../src/date.c
+msgid "Sa"
+msgstr "سب"
+
+#: ../../src/date.c
+msgid "Saf"
+msgstr "صفر"
+
+#: ../../src/date.c
+msgid "Safar"
+msgstr "صفر"
+
+#: ../../src/date.c
+#, fuzzy
+msgid "Sh"
+msgstr "شعب"
+
+#: ../../src/date.c
+msgid "Sha"
+msgstr "شعب"
+
+#: ../../src/date.c
+msgid "Shaban"
+msgstr "شعبان"
+
+#: ../../src/date.c
+msgid "Shawwal"
+msgstr "شوال"
+
+#: ../../src/date.c
+msgid "Shw"
+msgstr "شوا"
+
+#: ../../src/date.c
+msgid "Th"
+msgstr "ثل"
+
+#: ../../src/date.c
+msgid "Zi-alHijjah"
+msgstr "ذی الحجه"
+
+#: ../../src/date.c
+msgid "Zi-alQadah"
+msgstr "ذی القعده"
+
+#: ../../src/date.c
+msgid "ZiH"
+msgstr "ذی۱"
+
+#: ../../src/date.c
+msgid "ZiQ"
+msgstr "ذی۲"
+
+#: ../../src/date.c
+msgid "alAhad"
+msgstr "الأحد"
+
+#: ../../src/date.c
+msgid "alArbia"
+msgstr "الأربعاء"
+
+#: ../../src/date.c
+msgid "alIthnayn"
+msgstr "الإثنین"
+
+#: ../../src/date.c
+msgid "alJumah"
+msgstr "الجمعة"
+
+#: ../../src/date.c
+msgid "alKhamis"
+msgstr "الخمیس"
+
+#: ../../src/date.c
+msgid "alThulatha"
+msgstr "الثلاثاء"
+
+#: ../../src/date.c
+msgid "asSabt"
+msgstr "السّبت"
