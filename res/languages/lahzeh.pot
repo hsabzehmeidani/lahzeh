@@ -1,0 +1,448 @@
+# Translation template for Lahzeh.
+# This file is distributed under the same license as the Lahzeh package.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Lahzeh\n"
+"Report-Msgid-Bugs-To: https://github.com/hsabzehmeidani/lahzeh/issues\n"
+"POT-Creation-Date: 2026-12-26 12:39-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ../../src/date.c
+msgid "Aba"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Aban"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Ah"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Apr"
+msgstr ""
+
+#: ../../src/date.c
+msgid "April"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Ar"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Aug"
+msgstr ""
+
+#: ../../src/date.c
+msgid "August"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Aza"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Azar"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Bah"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Bahman"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Ch"
+msgstr ""
+
+#: ../../src/date.c
+msgid "ChaharShanbeh"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Dec"
+msgstr ""
+
+#: ../../src/date.c
+msgid "December"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Dey"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Do"
+msgstr ""
+
+#: ../../src/date.c
+msgid "DoShanbeh"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Esf"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Esfand"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Far"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Farvardin"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Feb"
+msgstr ""
+
+#: ../../src/date.c
+msgid "February"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Fr"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Friday"
+msgstr ""
+
+#: ../../src/date.c
+msgid "It"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Jan"
+msgstr ""
+
+#: ../../src/date.c
+msgid "January"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Jo"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Jomeh"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Ju"
+msgstr ""
+
+#: ../../src/date.c
+msgid "JuA"
+msgstr ""
+
+#: ../../src/date.c
+msgid "JuT"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Jul"
+msgstr ""
+
+#: ../../src/date.c
+msgid "July"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Jumada-alAwwal"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Jumada-athThani"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Jun"
+msgstr ""
+
+#: ../../src/date.c
+msgid "June"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Kh"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Kho"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Khordad"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Mar"
+msgstr ""
+
+#: ../../src/date.c
+msgid "March"
+msgstr ""
+
+#: ../../src/date.c
+msgid "May"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Meh"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Mehr"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Mo"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Monday"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Mor"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Mordad"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Muh"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Muharram"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Nov"
+msgstr ""
+
+#: ../../src/date.c
+msgid "November"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Oct"
+msgstr ""
+
+#: ../../src/date.c
+msgid "October"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Ord"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Ordibehesht"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Pa"
+msgstr ""
+
+#: ../../src/date.c
+msgid "PanjShanbeh"
+msgstr ""
+
+#: ../../src/date.c
+msgid "RaA"
+msgstr ""
+
+#: ../../src/date.c
+msgid "RaT"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Rabi-alAwwal"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Rabi-athThani"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Raj"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Rajab"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Ram"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Ramadan"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Sa"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Saf"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Safar"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Saturday"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Se"
+msgstr ""
+
+#: ../../src/date.c
+msgid "SehShanbeh"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Sep"
+msgstr ""
+
+#: ../../src/date.c
+msgid "September"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Sh"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Sha"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Shaban"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Shahrivar"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Shanbeh"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Shawwal"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Shw"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Su"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Sunday"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Th"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Thursday"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Tir"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Tu"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Tuesday"
+msgstr ""
+
+#: ../../src/date.c
+msgid "We"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Wednesday"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Ye"
+msgstr ""
+
+#: ../../src/date.c
+msgid "YekShanbeh"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Zi-alHijjah"
+msgstr ""
+
+#: ../../src/date.c
+msgid "Zi-alQadah"
+msgstr ""
+
+#: ../../src/date.c
+msgid "ZiH"
+msgstr ""
+
+#: ../../src/date.c
+msgid "ZiQ"
+msgstr ""
+
+#: ../../src/date.c
+msgid "alAhad"
+msgstr ""
+
+#: ../../src/date.c
+msgid "alArbia"
+msgstr ""
+
+#: ../../src/date.c
+msgid "alIthnayn"
+msgstr ""
+
+#: ../../src/date.c
+msgid "alJumah"
+msgstr ""
+
+#: ../../src/date.c
+msgid "alKhamis"
+msgstr ""
+
+#: ../../src/date.c
+msgid "alThulatha"
+msgstr ""
+
+#: ../../src/date.c
+msgid "asSabt"
+msgstr ""
