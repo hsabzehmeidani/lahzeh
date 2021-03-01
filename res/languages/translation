@@ -1,0 +1,44 @@
+#!/bin/bash
+set -euo pipefail
+
+if [[ $# -ne 3 || ! $1 =~ ^[[:alnum:]][[:alnum:]_-]*$ || ! $2 =~ ^[[:alnum:]][[:alnum:]_-]*$ ]]; then
+    printf 'Usage: %s DOMAIN LANGUAGE {po|pu|mo}\n' "$0" >&2
+    exit 2
+fi
+
+cd -- "$(dirname -- "$0")"
+domain=$1
+language=$2
+
+refresh_template() {
+    xgettext --language=C --from-code=UTF-8 --keyword=_ --sort-output \
+        --add-location=file --package-name=Lahzeh \
+        --msgid-bugs-address=https://github.com/hsabzehmeidani/lahzeh/issues \
+        --files-from=files.in --output="$domain.pot"
+    sed -i \
+        -e '1c\# Translation template for Lahzeh.' \
+        -e '/^# Copyright (C) YEAR THE PACKAGE/d' \
+        -e '/^# FIRST AUTHOR /d' \
+        -e 's/charset=CHARSET/charset=UTF-8/' "$domain.pot"
+}
+
+case $3 in
+    po)
+        refresh_template
+        mkdir -p -- "$language"
+        msginit -l "$language" -o "$language/$domain.po" -i "$domain.pot"
+        sed -i 's/charset=ASCII/charset=UTF-8/g' "$language/$domain.po"
+        ;;
+    pu)
+        refresh_template
+        msgmerge --update --add-location=file "$language/$domain.po" "$domain.pot"
+        ;;
+    mo)
+        mkdir -p -- "$language/LC_MESSAGES"
+        msgfmt --check -o "$language/LC_MESSAGES/$domain.mo" "$language/$domain.po"
+        ;;
+    *)
+        printf 'Unknown operation %s. Use po, pu, or mo.\n' "$3" >&2
+        exit 2
+        ;;
+esac
