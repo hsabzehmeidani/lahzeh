@@ -16,7 +16,17 @@
 bool
 lunar_hijri_crescent (int year, struct crescent *lhc)
 {
-    (void) year;
-    (void) lhc;
-    return false;
+    /* IR Country Data */
+    static const int crescent_data[][13] =
+    {
+    { 1421, 29, 29, 30, 29, 29, 29, 30, 30, 30, 30, 29, 30 } };
+
+    long row = (long) year - crescent_data[0][0];
+    if (row < 0 || (size_t) row >= sizeof crescent_data / sizeof crescent_data[0])
+    {
+        return false;
+    }
+
+    memcpy (lhc->month, &crescent_data[row][1], sizeof lhc->month);
+    return true;
 }
