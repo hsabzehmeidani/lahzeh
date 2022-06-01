@@ -20,7 +20,8 @@ lunar_hijri_crescent (int year, struct crescent *lhc)
     static const int crescent_data[][13] =
     {
     { 1421, 29, 29, 30, 29, 29, 29, 30, 30, 30, 30, 29, 30 },
-    { 1422, 30, 29, 29, 30, 29, 29, 29, 30, 30, 30, 30, 30 } };
+    { 1422, 30, 29, 29, 30, 29, 29, 29, 30, 30, 30, 30, 30 },
+    { 1423, 29, 30, 30, 29, 29, 30, 29, 30, 29, 30, 29, 30 } };
 
     long row = (long) year - crescent_data[0][0];
     if (row < 0 || (size_t) row >= sizeof crescent_data / sizeof crescent_data[0])
