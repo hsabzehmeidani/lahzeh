@@ -1,0 +1,80 @@
+# Changelog
+
+Release dates use the Gregorian calendar in YYYY-MM-DD format. This project follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## Unreleased
+
+### Added
+
+- Added a root Makefile and calendar regression tests.
+- Added a standalone installation target that includes the launcher, event files, translations, and sample configuration.
+
+### Fixed
+
+- Corrected conversion of the final day of a year in all three calendars.
+- Use arithmetic Lunar Hijri dates safely outside the Iranian crescent table.
+- Reject invalid dates and missing or oversized option values with a nonzero exit status.
+- Read the current date and time from the same clock reading.
+- Build with modern GCC defaults and report missing executables and build failures.
+
+### Changed
+
+- Translated the project documentation into English.
+- Track source and header dependencies for incremental builds.
+- Replaced legacy IDE project files with shared build, test, and debug configurations for VS Code and Cursor.
+- Reduce the size of the terminal demo while preserving its frames and timing.
+- Use Gregorian dates for the release history and refresh the translation template.
+- Remove unused calendar helpers and format date output without allocating memory.
+
+## 1.3.1 (2021-05-17)
+
+### Added
+
+- Detect the program and resource paths when displaying events.
+- Updated the Iranian crescent-based Lunar Hijri month-length table.
+
+### Changed
+
+- Made minor improvements.
+
+## 1.3.0 (2020-06-30)
+
+### Added
+
+- Convert Iranian crescent-based Lunar Hijri dates to day counts.
+
+### Changed
+
+- Improved the images and made minor updates.
+
+## 1.2.0 (2020-06-24)
+
+### Added
+
+- Validate Iranian crescent-based Lunar Hijri dates.
+
+### Changed
+
+- Updated project content and made minor improvements.
+
+## 1.1.0 (2020-06-23)
+
+### Added
+
+- Display Iranian crescent-based Lunar Hijri dates.
+- Support translations of Gregorian month and weekday names.
+
+### Changed
+
+- Updated event files and made minor improvements.
+
+## 1.0.0 (2020-06-19)
+
+### Added
+
+- Display and convert Solar Hijri, arithmetic Lunar Hijri, and Gregorian dates.
+- Validate dates and represent days before the Solar Hijri and Lunar Hijri epochs.
+- Display country-specific events, with data for Iran.
+- Translate weekday and month names for supported locales, including Persian and Arabic.
+- Display the time in a configurable time zone.
+- Configure the program through build-time defaults, command-line options, or settings files.

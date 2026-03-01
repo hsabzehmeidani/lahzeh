@@ -1,0 +1,9 @@
+# News
+
+## Current development
+
+The working version includes a standalone Linux installation, shared VS Code and Cursor configurations, and fixes for year-end date conversions and Lunar Hijri calculations. See the [changelog](CHANGELOG.md#unreleased) for details.
+
+## Project history
+
+On June 30, 2020, the author announced that active development had paused and that occasional improvements might follow.
