@@ -2,6 +2,7 @@
 .DELETE_ON_ERROR:
 
 CC ?= cc
+PYTHON ?= python3
 CSTD ?= -std=gnu17
 BUILD_TYPE ?= release
 BUILD_DIR ?= $(if $(filter debug,$(BUILD_TYPE)),bin/debug,bin)
@@ -14,20 +15,28 @@ endif
 
 SOURCES := $(wildcard src/*.c)
 OBJECTS := $(SOURCES:%.c=$(BUILD_DIR)/obj/%.o)
-DEPENDENCIES := $(OBJECTS:.o=.d)
+CALENDAR_OBJECTS := $(addprefix $(BUILD_DIR)/obj/src/,crescent.o date.o date_days.o days_date.o leap_year.o)
+TEST_OBJECT := $(BUILD_DIR)/obj/tests/calendar.o
+DEPENDENCIES := $(OBJECTS:.o=.d) $(TEST_OBJECT:.o=.d)
 
-.PHONY: all clean
+.PHONY: all clean test
 
 all: $(BUILD_DIR)/lahzeh
 
 $(BUILD_DIR)/lahzeh: $(OBJECTS)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o "$@" $^ $(LDLIBS)
 
+$(BUILD_DIR)/calendar-test: $(TEST_OBJECT) $(CALENDAR_OBJECTS)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o "$@" $^ $(LDLIBS)
+
 $(BUILD_DIR)/obj/%.o: %.c Makefile
 	mkdir -p "$(@D)"
 	$(CC) $(CPPFLAGS) $(CSTD) -Isrc $(CFLAGS) -MMD -MP -c "$<" -o "$@"
 
+test: all $(BUILD_DIR)/calendar-test
+	"$(BUILD_DIR)/calendar-test"
+
 clean:
-	$(RM) -- "$(BUILD_DIR)/lahzeh" $(OBJECTS) $(DEPENDENCIES)
+	$(RM) -- "$(BUILD_DIR)/lahzeh" "$(BUILD_DIR)/calendar-test" $(OBJECTS) $(TEST_OBJECT) $(DEPENDENCIES)
 
 -include $(DEPENDENCIES)
