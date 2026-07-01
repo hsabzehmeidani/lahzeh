@@ -35,6 +35,7 @@ $(BUILD_DIR)/obj/%.o: %.c Makefile
 
 test: all $(BUILD_DIR)/calendar-test
 	"$(BUILD_DIR)/calendar-test"
+	$(PYTHON) tests/test_calendar.py "$(BUILD_DIR)/lahzeh"
 
 clean:
 	$(RM) -- "$(BUILD_DIR)/lahzeh" "$(BUILD_DIR)/calendar-test" $(OBJECTS) $(TEST_OBJECT) $(DEPENDENCIES)
