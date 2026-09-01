@@ -1,0 +1,56 @@
+{
+    "version": "2.0.0",
+    "options": {
+        "cwd": "${workspaceFolder}"
+    },
+    "problemMatcher": {
+        "owner": "lahzeh",
+        "source": "gcc",
+        "fileLocation": ["relative", "${workspaceFolder}"],
+        "pattern": {
+            "regexp": "^(.+?):(\\d+):(\\d+):\\s+(?:fatal )?(error|warning|note):\\s+(.*)$",
+            "file": 1,
+            "line": 2,
+            "column": 3,
+            "severity": 4,
+            "message": 5
+        }
+    },
+    "tasks": [
+        {
+            "label": "Lahzeh: Build debug",
+            "type": "process",
+            "command": "make",
+            "args": ["BUILD_TYPE=debug", "BUILD_DIR=bin/debug", "all"],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "Lahzeh: Build release",
+            "type": "process",
+            "command": "make",
+            "args": ["BUILD_TYPE=release", "BUILD_DIR=bin", "all"],
+            "group": "build"
+        },
+        {
+            "label": "Lahzeh: Run",
+            "type": "process",
+            "command": "${workspaceFolder}/bin/debug/lahzeh",
+            "args": ["--path", "${workspaceFolder}", "-d", "-t", "-e"],
+            "dependsOn": "Lahzeh: Build debug",
+            "problemMatcher": []
+        },
+        {
+            "label": "Lahzeh: Test",
+            "type": "process",
+            "command": "make",
+            "args": ["BUILD_TYPE=debug", "BUILD_DIR=bin/debug", "test"],
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            }
+        }
+    ]
+}
