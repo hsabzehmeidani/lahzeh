@@ -1,0 +1,30 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Lahzeh: Debug calendar display",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/debug/lahzeh",
+            "args": ["--path", "${workspaceFolder}", "-d", "-t", "-e"],
+            "cwd": "${workspaceFolder}",
+            "terminal": "integrated",
+            "preLaunchTask": "Lahzeh: Build debug"
+        },
+        {
+            "name": "Lahzeh: Debug date conversion",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/debug/lahzeh",
+            "args": [
+                "--path", "${workspaceFolder}",
+                "--language", "en",
+                "--dformat", "YYYY-MM-DD",
+                "-gc", "2026", "03", "20"
+            ],
+            "cwd": "${workspaceFolder}",
+            "terminal": "integrated",
+            "preLaunchTask": "Lahzeh: Build debug"
+        }
+    ]
+}
