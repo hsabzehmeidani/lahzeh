@@ -1,0 +1,12 @@
+{
+    "[c]": {
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true
+    },
+    "files.watcherExclude": {
+        "**/bin/**": true
+    },
+    "search.exclude": {
+        "**/bin": true
+    }
+}
