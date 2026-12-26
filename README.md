@@ -1,9 +1,115 @@
 # Lahzeh Calendar
 
-Lahzeh is a Linux command-line calendar for Solar Hijri, Lunar Hijri, and Gregorian dates.
+Lahzeh is a Linux command-line calendar for Solar Hijri, Lunar Hijri, and Gregorian dates. It displays the current date and time, converts dates between the three calendars, and lists calendar events for Iran.
+
+![Terminal demonstration of Lahzeh displaying dates, converting calendars, and listing events](lahzeh.gif)
+
+## Quick start on Linux
+
+You need Bash, GNU Make, a C compiler and development headers, and time-zone data. On Debian, Ubuntu, and Linux Mint, install them with Git to fetch the source.
+
+```bash
+sudo apt update
+sudo apt install git build-essential tzdata
+```
+
+Clone the project, build it, and display today's date, time, and events.
+
+```bash
+git clone https://github.com/hsabzehmeidani/lahzeh.git
+cd lahzeh
+./INSTALL
+./AppRun -d -t -e
+```
+
+If you received a copy of the source, open a terminal in the folder containing `Makefile` and start at `./INSTALL`. The build and launcher run as your regular user.
+
+`./INSTALL` runs GNU Make and builds `bin/lahzeh`. You can also build with `make`. Use `AppRun` to load the bundled calendars and translations. If an extracted copy lost its executable permissions, run `chmod +x INSTALL AppRun` from the project directory and retry.
+
+### Install for your user account
+
+To use `lahzeh` from any working directory, install it from the project directory.
+
+```bash
+make install PREFIX="$HOME/.local"
+export PATH="$HOME/.local/bin:$PATH"
+lahzeh -d -t -e
+```
+
+The installed command loads events and translations from `$HOME/.local/lib/lahzeh` and works independently of the source directory. Rerun the same install command to update it. If you already have a manual `lahzeh` symlink in `$HOME/.local/bin`, remove that link before installing to the same location.
+
+If your shell already includes `$HOME/.local/bin` in `PATH`, you can omit the `export` command. Otherwise, add that line to your shell's startup file to use the command in new terminals.
+
+The default installation prefix is `/usr/local`. Packagers can set `DESTDIR` to stage the files without writing to that location.
+
+## Command-line examples
+
+```bash
+./AppRun --help
+./AppRun -d -e
+./AppRun --timezone Europe/London -t
+./AppRun --language en --dformat YYYY-MM-DD -gc 2026 03 20
+./AppRun -sh 1405 01 01
+./AppRun -lh 1443 12 29
+```
+
+Use `-sh`, `-lh`, or `-gc` with three integers in year, month, day order. The Gregorian example above shows `1404-12-29` in the Solar Hijri calendar. Invalid dates produce an error and a nonzero exit status. Add `-e` to include events with a date display or conversion.
+
+## Configuration
+
+| Setting | Default |
+| --- | --- |
+| Country | `IR` |
+| Language | `fa` |
+| Encoding | `UTF-8` |
+| Time zone | `Asia/Tehran` |
+| Date format | `WWWW DD MMMM YYYY` |
+
+The project includes Persian and Arabic translation catalogs. Calendar name translations depend on the locales available on the system. On Debian-based systems, install the `locales` package and run `sudo dpkg-reconfigure locales` if you want to enable `fa_IR.UTF-8` or `ar_IQ.UTF-8`. You can build and run Lahzeh without generating these locales.
+
+Pass a settings file with `--config FILE`. See the [sample settings file](res/config-startup-file) for the available keys. Blank lines and lines beginning with `#` are ignored. Settings are applied in command-line order, so an option after a settings file can override a value from that file. If you run `bin/lahzeh` directly from another working directory, pass `--path` with the directory that contains `res/`.
+
+## Calendar coverage
+
+- Solar Hijri and Lunar Hijri conversion inputs accept years 1–1500. Gregorian inputs accept years 1–2100. A converted date can fall outside those input ranges.
+- The Solar Hijri calculation uses the project's leap-year table.
+- For Iran, Lahzeh uses the bundled crescent-based Lunar Hijri month lengths for years 1421–1443 AH and calculates other years arithmetically. Dates outside that table can differ from Iranian crescent observations and official calendars. Other country settings use arithmetic Lunar Hijri dates throughout.
+- Dates before the Solar Hijri or Lunar Hijri epoch use a negative day offset from the first day of that calendar.
+
+## Development
+
+The root Makefile builds the C sources in `src/`. Bundled event and translation data live in `res/`, and regression tests live in `tests/`. Build outputs go under `bin/`.
+
+### VS Code or Cursor
+
+1. Open the project folder in the editor. It should contain `Makefile` and `.vscode/`.
+2. Install the recommended [clangd](https://open-vsx.org/extension/llvm-vs-code-extensions/vscode-clangd) and [CodeLLDB](https://open-vsx.org/extension/vadimcn/vscode-lldb) extensions. If the editor asks for a clangd executable, install it with the extension or your distribution's package manager. On Debian-based systems, use `sudo apt install clangd python3`. Python 3 is needed to run tests.
+3. Press **Ctrl+Shift+B** to build the debug executable, or use **Terminal > Run Task** to select **Lahzeh: Run**, **Lahzeh: Test**, or **Lahzeh: Build release**.
+4. Set a breakpoint in a C file. In **Run and Debug**, select **Lahzeh: Debug calendar display** or **Lahzeh: Debug date conversion**, then press **F5**. Each configuration builds the debug executable and opens it with the project resources available. To debug a different command, edit its `args` in [launch.json](.vscode/launch.json).
+
+clangd reads [compile_flags.txt](compile_flags.txt) for the C standard and project include path. The editor uses the same Makefile as the terminal.
+
+### Terminal workflow
+
+```bash
+make
+make test
+make BUILD_TYPE=debug
+make BUILD_TYPE=debug test
+```
+
+The test suite covers date boundaries, conversions, invalid inputs, time zones, event lookup, and settings files. The release executable is `bin/lahzeh` and the debug executable is `bin/debug/lahzeh`. Use a separate `BUILD_DIR` when testing different compiler flags.
+
+To update an existing translation, install GNU gettext tools, refresh the catalog, edit the corresponding `.po` file, and rebuild its runtime catalog. For Persian, run these commands from the project directory.
+
+```bash
+./res/languages/translation lahzeh fa pu
+# Edit res/languages/fa/lahzeh.po
+./res/languages/translation lahzeh fa mo
+```
+
+See the [changelog](CHANGELOG.md), [roadmap](TODO.md), and [license](LICENSE) for project history, planned work, and license details.
 
 ## Repository history
 
 This repository's monthly commit sequence was reconstructed in December 2026 from the available Lahzeh source and release notes, starting with the GitHub repository's creation date on June 21, 2020. The dates organize the reconstructed snapshots and are separate from the release dates recorded in the changelog.
-
-See [LICENSE](LICENSE) and [COPYING](COPYING) for licensing and [AUTHORS.md](AUTHORS.md) for authorship.
