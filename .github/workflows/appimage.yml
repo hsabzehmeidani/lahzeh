@@ -11,7 +11,7 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build and test Lahzeh
         run: |
           make test
@@ -33,7 +33,7 @@ jobs:
         run: |
           make install DESTDIR="$RUNNER_TEMP/stage" PREFIX=/usr
           mv "$RUNNER_TEMP/stage/usr/lib/lahzeh" AppDir
-          cp packaging/lahzeh.{desktop,svg} AppDir/
+          cp packaging/lahzeh.{desktop,png} AppDir/
           image="Lahzeh-$VERSION-x86_64.AppImage"
           ARCH=x86_64 ./appimagetool --appimage-extract-and-run --runtime-file "$PWD/runtime" AppDir "$image"
           sha256sum "$image" > "$image.sha256"
@@ -41,7 +41,7 @@ jobs:
           export APPIMAGE_EXTRACT_AND_RUN=1
           test "$("$GITHUB_WORKSPACE/$image" --version)" = "lahzeh $VERSION"
           "$GITHUB_WORKSPACE/$image" -e -sh 1405 01 01 | grep 'آغاز نوروز'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Lahzeh-linux-x86_64
           path: Lahzeh-*.AppImage*
