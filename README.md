@@ -119,6 +119,20 @@ Pass a settings file with `--config FILE`. See the [sample settings file](res/co
 
 The Iranian lunar table was checked against [Persian Calendar month lengths](https://github.com/persian-calendar/calendar/blob/122cc15fdfe7f28b56c83f05faab577b8f257cf4/src/commonMain/kotlin/io/github/persiancalendar/calendar/islamic/IranianIslamicDateConverter.kt). Month starts were cross-checked against [Qamari](https://github.com/roozbehp/qamari/blob/575d275ef169c0a18012506d473ba1008a1c10d0/consolidated.txt) where available through Shawwal 1447. The regression suite checks holiday dates against the official calendars for [1404](https://kargozin.com/wp-content/uploads/2025/03/Calendar-1404.pdf) and [1405](https://www.avazehgostar.com/file/pdf/calendar_1405). Future lunar dates are projections.
 
+## Persian desktop calendar (GTK 4 preview)
+
+The optional desktop app shows a Saturday-first Solar Hijri grid and the selected day's Gregorian date, Iranian lunar date and events. Today follows Asia/Tehran. On Ubuntu 24.04 or Linux Mint 22, install the GUI build dependencies and run from the project root.
+
+```bash
+sudo apt install build-essential pkg-config libgtk-4-dev tzdata fonts-noto-core
+make gui
+./bin/lahzeh-gtk
+```
+
+Select a day to view its events. Click the month heading to choose a month and year, or use Page Up and Page Down to move by one month. Home returns to today. A dot marks events and red marks Fridays and holidays.
+
+To install the desktop launcher, run `make install-gui PREFIX="$HOME/.local"` with `$HOME/.local/bin` in your desktop session's PATH. The GTK build is separate from the command-line AppImage.
+
 ## Using liblahzeh (1.7.0 development branch)
 
 Run `make lib` to build `bin/liblahzeh.a` and `bin/liblahzeh.so.1` with its linker symlink. Install the libraries and [public C header](src/liblahzeh.h) with `make install-lib PREFIX="$HOME/.local"`. The CLI and AppImage link the calendar core statically.

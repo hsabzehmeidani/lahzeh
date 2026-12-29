@@ -1,0 +1,75 @@
+.lahzeh {
+  font-family: "Vazirmatn", "Noto Sans Arabic UI", sans-serif;
+  font-size: 15px;
+  color: #183d3b;
+  background: #fafbf8;
+}
+.lahzeh headerbar {
+  background: #fafbf8;
+  color: #153d39;
+  border-bottom: 1px solid #dde5df;
+  box-shadow: none;
+}
+.lahzeh .calendar { padding: 28px 30px; }
+.lahzeh .calendar button, .lahzeh .go-today {
+  color: #184842;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  box-shadow: none;
+  text-shadow: none;
+}
+.lahzeh .go-today {
+  background: #dcefe6;
+  padding: 2px 18px;
+  font-weight: bold;
+}
+.lahzeh .calendar button:hover, .lahzeh .go-today:hover { background: #e2efe9; }
+.lahzeh .heading > button { font-size: 22px; font-weight: bold; }
+.lahzeh .calendar .weekday, .lahzeh .calendar grid .friday {
+  font-size: 13px;
+  color: #586f6a;
+  padding: 12px 0;
+  border-bottom: 1px solid #dfe8e3;
+}
+.lahzeh .calendar .friday, .lahzeh .calendar button.holiday { color: #bc4743; }
+.lahzeh .calendar button.day {
+  font-size: 19px;
+  font-weight: 600;
+  min-height: 42px;
+  min-width: 42px;
+  padding: 0;
+}
+.lahzeh .calendar button.marked {
+  background-image: radial-gradient(circle at 50% 82%, #67a79c 2px, transparent 2.5px);
+}
+.lahzeh .calendar button.today { border-color: #14766a; }
+.lahzeh .calendar button.selected {
+  background: #126c61;
+  color: white;
+}
+.lahzeh .calendar button.selected.marked {
+  background-image: radial-gradient(circle at 50% 82%, #ffcd79 2px, transparent 2.5px);
+}
+.lahzeh .details {
+  background: linear-gradient(150deg, #145e56, #113c3d);
+  color: #f7fff9;
+  padding: 28px 26px;
+}
+.lahzeh .name { font-size: 18px; color: #bce3d5; }
+.lahzeh .number { font-size: 74px; font-weight: bold; color: #ffcf81; }
+.lahzeh .solar { font-size: 21px; font-weight: bold; margin-bottom: 14px; }
+.lahzeh .secondary { color: #d5ebe6; }
+.lahzeh .events-title {
+  margin: 20px 0 6px;
+  padding-top: 16px;
+  border-top: 1px solid alpha(white, 0.22);
+  color: #ffcf81;
+  font-weight: bold;
+}
+.lahzeh .key {
+  font-size: 13px;
+  padding-top: 12px;
+  border-top: 1px solid #dfe8e3;
+}
+.lahzeh .marker { color: #247669; }

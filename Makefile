@@ -21,13 +21,42 @@ CALENDAR_OBJECTS := $(addprefix $(BUILD_DIR)/obj/src/,calendar.o crescent.o date
 CLI_OBJECTS := $(filter-out $(CALENDAR_OBJECTS),$(OBJECTS))
 STATIC_LIB := $(BUILD_DIR)/liblahzeh.a
 SHARED_LIB := $(BUILD_DIR)/liblahzeh.so.1
+GUI_OBJECT := $(BUILD_DIR)/obj/gui/main.o
 TEST_OBJECT := $(BUILD_DIR)/obj/tests/calendar.o
-DEPENDENCIES := $(OBJECTS:.o=.d) $(TEST_OBJECT:.o=.d)
+DEPENDENCIES := $(GUI_OBJECT:.o=.d) $(OBJECTS:.o=.d) $(TEST_OBJECT:.o=.d)
 RUNTIME_RESOURCES := res/config-startup-file $(wildcard res/events/*/*.xml res/languages/*/LC_MESSAGES/*.mo)
 
-.PHONY: all clean test install lib install-lib
+.PHONY: all clean test install lib install-lib gui install-gui
 
 all: $(BUILD_DIR)/lahzeh
+
+gui: $(BUILD_DIR)/lahzeh-gtk
+
+$(GUI_OBJECT): CPPFLAGS += $(shell pkg-config --cflags gtk4)
+
+$(BUILD_DIR)/lahzeh-gtk: $(GUI_OBJECT) $(BUILD_DIR)/obj/src/date.o $(BUILD_DIR)/obj/src/event.o $(STATIC_LIB)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o "$@" $^ $(shell pkg-config --libs gtk4) $(LDLIBS)
+
+install-gui: gui
+	@set -eu; \
+	prefix="$(DESTDIR)$(PREFIX)"; \
+	bundle="$$prefix/lib/lahzeh"; \
+	launcher="$$prefix/bin/lahzeh-gtk"; \
+	target="../lib/lahzeh/bin/lahzeh-gtk"; \
+	if [ -e "$$launcher" ] || [ -L "$$launcher" ]; then \
+	    if [ ! -L "$$launcher" ] || [ "$$(readlink -- "$$launcher")" != "$$target" ]; then \
+	        printf 'Cannot install over %s.\n' "$$launcher" >&2; \
+	        exit 1; \
+	    fi; \
+	fi; \
+	install -Dm755 "$(BUILD_DIR)/lahzeh-gtk" "$$bundle/bin/lahzeh-gtk"; \
+	for file in res/lahzeh.css res/events/IR/*.xml COPYING LICENSE; do \
+	    install -Dm644 "$$file" "$$bundle/$$file"; \
+	done; \
+	install -Dm644 packaging/lahzeh-gtk.desktop "$$prefix/share/applications/lahzeh-gtk.desktop"; \
+	install -Dm644 packaging/lahzeh.png "$$prefix/share/icons/hicolor/256x256/apps/lahzeh.png"; \
+	mkdir -p "$$prefix/bin"; \
+	if [ ! -L "$$launcher" ]; then ln -sT "$$target" "$$launcher"; fi
 
 lib: $(STATIC_LIB) $(BUILD_DIR)/liblahzeh.so
 
@@ -91,6 +120,6 @@ install: all
 	fi
 
 clean:
-	$(RM) -- "$(BUILD_DIR)/library-test" "$(STATIC_LIB)" "$(SHARED_LIB)" "$(BUILD_DIR)/liblahzeh.so" "$(BUILD_DIR)/lahzeh" "$(BUILD_DIR)/calendar-test" $(OBJECTS) $(TEST_OBJECT) $(DEPENDENCIES)
+	$(RM) -- "$(BUILD_DIR)/lahzeh-gtk" $(GUI_OBJECT) "$(BUILD_DIR)/library-test" "$(STATIC_LIB)" "$(SHARED_LIB)" "$(BUILD_DIR)/liblahzeh.so" "$(BUILD_DIR)/lahzeh" "$(BUILD_DIR)/calendar-test" $(OBJECTS) $(TEST_OBJECT) $(DEPENDENCIES)
 
 -include $(DEPENDENCIES)
