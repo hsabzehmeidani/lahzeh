@@ -92,7 +92,65 @@ assert "روز پدر" in output("-e", "-sh", "1404", "10", "13")
 assert "روز جهانی قدس" not in output("-e", "-sh", "1405", "12", "7")
 assert "روز جهانی قدس" in output("-e", "-sh", "1405", "12", "14")
 
+def query(*args):
+    result = run("--json", *args)
+    assert result.returncode == 0, result.stderr
+    return [json.loads(line) for line in result.stdout.splitlines()]
+
+
+assert query("--diff", "۱۴۰۳", "۱۲", "۲۹", "1404", "1", "1") == [{"days": 2}]
+assert query("--diff", "1404", "1", "1", "1403", "1", "1") == [{"days": 366}]
+assert query("--week", "1404", "1", "1", "--week", "1404", "1", "2") == [
+    {"week": 1}, {"week": 2}
+]
+assert query("--week", "1405", "1", "7") == [{"week": 1}]
+assert query("--week", "1405", "1", "8") == [{"week": 2}]
+assert len(query("--year", "1403")) == 366
+assert len(query("--year", "1404")) == 365
+assert len(query("--month", "1403", "12")) == 30
+assert len(query("--month", "1404", "12")) == 29
+grid = output("--digits", "en", "--month", "1404", "1").splitlines()
+assert grid[2] == " " * 20 + "1"
+assert output("--year", "1405").count("Sa Su Mo Tu We Th Fr") == 12
+assert "۱۴۰۵/۰۱" in output("--digits", "fa", "--month", "1405", "1")
+plain = run("-d", "-t", "-sh", "1405", "1", "1", "--no-color")
+assert plain.returncode == 0 and plain.stdout and "\x1b" not in plain.stdout
+
+yesterday, today, tomorrow, age, week = query(
+    "--yesterday", "-d", "--tomorrow", "--age", "1370", "5", "12", "--week"
+)
+today_gc = date(**today["GC"])
+assert date(**yesterday["GC"]) == today_gc - timedelta(days=1)
+assert date(**tomorrow["GC"]) == today_gc + timedelta(days=1)
+solar = today["SH"]
+assert age["age"] == solar["year"] - 1370 - ((solar["month"], solar["day"]) < (5, 12))
+assert 1 <= week["week"] <= 54
+current, *upcoming = query("-d", "--holidays", "--holidays")
+assert upcoming
+for record in upcoming:
+    assert 0 <= (date(**record["GC"]) - date(**current["GC"])).days < 365
+    assert any("تعطیل" in text for text in record["events"])
+assert query("--country", "US", "--holidays") == []
+# Check that holiday lookups use the same complete event list as daily queries.
+start = date(**current["GC"])
+args = ["-e"]
+for offset in range(365):
+    day = start + timedelta(days=offset)
+    args.extend(["-gc", str(day.year), str(day.month), str(day.day)])
+expected = [r for r in query(*args) if any("تعطیل" in e for e in r["events"])]
+assert upcoming == expected + expected
+
 for arguments in [
+    ("--year", "1501"),
+    ("--json", "--year", "-1"),
+    ("--month", "-۱", "2"),
+    ("--week", "-1", "1", "1"),
+    ("--month", "1405"),
+    ("--month", "1405", "13"),
+    ("--age", "1500", "1", "1"),
+    ("--week", "1404", "12", "30"),
+    ("--diff", "1405", "1", "1"),
+    ("--diff", "1405", "1", "1", "1404", "12", "30"),
     ("--digits", "invalid", "-d"),
     ("--json", "-sh", "۱۴۰۵", "۱۲", "۳۰"),
     ("-gc", "2025", "02", "29"),
@@ -127,6 +185,13 @@ with tempfile.TemporaryDirectory(prefix="lahzeh testing ") as directory:
     (events / "SH.xml").write_text(f"<M1><D1>{text}</D1></M1>", encoding="utf-8")
     result = run("--path", directory, "--json", "-e", *date_args)
     assert json.loads(result.stdout)["events"] == [text]
+    (events / "SH.xml").write_text(
+        "<M2><D1>second</D1></M2>\n<M1><D1>first</D1>\n<D1>extra</D1></M1>",
+        encoding="utf-8",
+    )
+    records = query("--path", directory, "-e", "-sh", "1405", "1", "1",
+                    "-sh", "1405", "2", "1", "-sh", "1405", "1", "1")
+    assert [r["events"] for r in records] == [["first", "extra"], ["second"], ["first", "extra"]]
     config.write_text("language = " + "x" * 10000, encoding="utf-8")
     assert run("-c", config, "-d").returncode != 0
 

@@ -19,7 +19,7 @@ lunar_hijri_crescent (int year, struct crescent *lhc)
     /* Iranian month lengths. See README for sources and projected dates. */
     static const int crescent_data[][13] =
     {
-    { 1421, 30, 29, 29, 30, 29, 29, 30, 30, 29, 30, 30, 30 },
+    { LH_FIRST_OBSERVED, 30, 29, 29, 30, 29, 29, 30, 30, 29, 30, 30, 30 },
     { 1422, 29, 30, 29, 29, 30, 29, 29, 30, 29, 30, 30, 30 },
     { 1423, 29, 30, 30, 29, 29, 30, 29, 30, 29, 30, 29, 30 },
     { 1424, 30, 29, 30, 29, 30, 29, 30, 29, 30, 29, 30, 29 },

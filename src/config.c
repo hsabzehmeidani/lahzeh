@@ -168,10 +168,15 @@ config_set (int argc, char *argv[], struct locale *l)
     {
         if (strcmp (argv[i], "-e") == 0 || strcmp (argv[i], "--event") == 0)
         {
-            date_event = 1;
+            l->events = true;
             continue;
         }
 
+        if (strcmp (argv[i], "--no-color") == 0)
+        {
+            l->no_color = true;
+            continue;
+        }
         if (strcmp (argv[i], "--json") == 0)
         {
             l->json = true;

@@ -17,7 +17,7 @@
 #include <libintl.h>
 
 #define APP_NAME    "lahzeh"
-#define APP_VERSION "1.5.0"
+#define APP_VERSION "1.6.0"
 
 #define _(string) gettext(string)
 
@@ -34,6 +34,12 @@
 #define LEN_PRINT     256
 #define SH_YEAR_MIN   1
 #define SH_YEAR_MAX   1500
+/* Each arithmetic lunar cycle includes 11 leap days. Stop before the
+ * first year whose month lengths may come from Iranian observations. */
+#define LH_CYCLE_YEARS 30
+#define LH_CYCLE_DAYS (354 * LH_CYCLE_YEARS + 11)
+#define LH_FIRST_OBSERVED 1421
+#define LH_FULL_CYCLES ((LH_FIRST_OBSERVED - 1) / LH_CYCLE_YEARS)
 #define LH_YEAR_MIN   1
 #define LH_YEAR_MAX   1500
 #define GC_YEAR_MIN   1
@@ -46,13 +52,20 @@
 #define RST ESC "[0m"  /* Reset / Normal (all attributes off) */
 #define SET ESC "[1m"  /* Bold Format */
 #define CLR ESC "[94m" /* Light Blue Color */
-extern int date_event;
+
 
 extern char path[LEN_PATH];
 
 extern char dformat[LEN_FORMAT + 1];
 
 extern char country_crescent[LEN_COUNTRY + 1];
+
+struct event_catalog
+{
+    bool loaded;
+    char *data;
+    char *months[12];
+};
 
 struct locale
 {
@@ -62,6 +75,9 @@ struct locale
     char timezone[LEN_TIMEZONE + 1];
     enum { DIGITS_AUTO, DIGITS_FA, DIGITS_EN } digits;
     bool json;
+    bool no_color;
+    bool events;
+    struct event_catalog *catalogs;
 };
 
 struct date
@@ -107,6 +123,8 @@ date_convert (const char *c1,
               const char *c2,
               struct date *d);
 void
+format_number (char output[LEN_DIGITS], int width, int number, bool localized);
+void
 format_date (struct locale l, struct date d, const char *c, const char *f,
              char output[LEN_PRINT]);
 
@@ -118,6 +136,13 @@ void
 print_dates (struct locale l, struct date dates[], int highlighted);
 void
 print_time (struct locale l, struct time t);
+
+void
+print_calendar (struct locale l, int year, int month);
+void
+print_holidays (struct locale l, struct date today);
+void
+print_measure (struct locale l, const char *name, int number);
 
 /* The functions in option.c */
 int
@@ -178,7 +203,7 @@ lunar_hijri_crescent (int year, struct crescent *lhc);
 /* The functions in event.c */
 typedef void (*event_handler) (const char *text, void *context);
 void
-visit_events (struct locale l, struct date d, const char *calendar,
+visit_events (struct locale l, struct date d, int calendar,
               event_handler handler, void *context);
 
 #endif /* LAHZEH_H */

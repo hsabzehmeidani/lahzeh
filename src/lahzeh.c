@@ -7,7 +7,6 @@
 
 #include "lahzeh.h"
 
-int date_event;
 char path[LEN_PATH] = ".";
 char dformat[LEN_FORMAT + 1] = "WWWW DD MMMM YYYY";
 char country_crescent[LEN_COUNTRY + 1];
@@ -15,7 +14,12 @@ char country_crescent[LEN_COUNTRY + 1];
 int
 main (int argc, char *argv[])
 {
-    struct locale l = { "IR", "fa", "UTF-8", "Asia/Tehran", DIGITS_AUTO, false };
+    struct event_catalog catalogs[3] = { 0 };
+    struct locale l = {
+        .catalogs = catalogs,
+        .country = "IR", .language = "fa", .charset = "UTF-8",
+        .timezone = "Asia/Tehran", .digits = DIGITS_AUTO
+    };
     if (!config_set (argc, argv, &l))
     {
         return EXIT_FAILURE;
@@ -48,5 +52,8 @@ main (int argc, char *argv[])
         fprintf (stderr, "Could not read the local date and time.\n");
         return EXIT_FAILURE;
     }
-    return command_line_options (argc, argv, l, d, t);
+    int status = command_line_options (argc, argv, l, d, t);
+    for (int i = 0; i < 3; i++)
+        free (catalogs[i].data);
+    return status;
 }

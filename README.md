@@ -6,15 +6,15 @@ Lahzeh is a Linux command-line calendar for Solar Hijri, Lunar Hijri, and Gregor
 
 ## Portable Linux AppImage (x86_64)
 
-Download the AppImage and its SHA-256 checksum from [GitHub Releases](https://github.com/hsabzehmeidani/lahzeh/releases/tag/v1.5.0). In the download directory, run:
+Download the AppImage and its SHA-256 checksum from [GitHub Releases](https://github.com/hsabzehmeidani/lahzeh/releases/tag/v1.6.0). In the download directory, run:
 
 ```bash
-sha256sum -c Lahzeh-1.5.0-x86_64.AppImage.sha256
-chmod +x Lahzeh-1.5.0-x86_64.AppImage
-./Lahzeh-1.5.0-x86_64.AppImage -d -t -e
+sha256sum -c Lahzeh-1.6.0-x86_64.AppImage.sha256
+chmod +x Lahzeh-1.6.0-x86_64.AppImage
+./Lahzeh-1.6.0-x86_64.AppImage -d -t -e
 ```
 
-The launcher uses Bash and system time-zone data. If FUSE is unavailable, run `./Lahzeh-1.5.0-x86_64.AppImage --appimage-extract-and-run -d -t -e`.
+The launcher uses Bash and system time-zone data. If FUSE is unavailable, run `./Lahzeh-1.6.0-x86_64.AppImage --appimage-extract-and-run -d -t -e`.
 
 ## Build from source on Linux
 
@@ -78,6 +78,23 @@ Date inputs accept English, Persian and Arabic-Indic digits. Use `--digits fa` o
 ```
 
 `--json` alone returns today's date. Each date or time request emits one JSON object per line. Dates contain numeric `year`, `month` and `day` fields under `SH`, `LH` and `GC`, plus `weekday` (Sunday 0 through Saturday 6). With `-e`, `events` contains the matching texts. Time records contain `time` and the UTC `offset`. Text formatting options only affect human-readable dates.
+
+### Solar Hijri tools
+
+Run these examples from the project directory after building with `make`.
+
+| Command | Result |
+| --- | --- |
+| `./AppRun --month ۱۴۰۵ ۰۱` | Saturday-first month grid. Omit both values for the current month. |
+| `./AppRun --year 1405` | Twelve month grids. Omit the year for the current year. |
+| `./AppRun --week 1405 01 08` | Week 2. Week 1 contains Farvardin 1 and each Saturday begins a new week. Omit the date for today. |
+| `./AppRun --age 1370 05 12` | Completed years as of today. A birthday on Esfand 30 advances on Farvardin 1 in common years. |
+| `./AppRun --diff 1403 12 29 1404 01 01` | Absolute distance in days (2 in this example). |
+| `./AppRun --holidays` | Dates marked as holidays in the bundled events over 365 days starting today. Includes all events on those dates. |
+| `./AppRun --yesterday --tomorrow -e` | Previous and next local calendar dates with events. |
+| `./AppRun --no-color -d -t` | Date and time without ANSI formatting. |
+
+The configured time zone determines today. With `--json`, month and year queries emit one record per day, and `-e` adds events to those records. Measurements use numeric `age`, `days` or `week` fields.
 
 ## Configuration
 
