@@ -36,6 +36,18 @@ main (void)
         same_date (solar, gregorian);
     }
 
+    /* Verify both sides of every Esfand boundary in the supported range. */
+    for (int year = SH_YEAR_MIN; year <= SH_YEAR_MAX; year++)
+    {
+        struct date last_solar = { year, 12, solar_hijri_month_length (year, 12), 0 };
+        int days = solar_hijri_days (last_solar);
+        struct date solar;
+        solar_hijri_date (days, &solar);
+        same_date (solar, last_solar);
+        solar_hijri_date (days + 1, &solar);
+        same_date (solar, (struct date) { year + 1, 1, 1, 0 });
+    }
+
     /* Every lunar month boundary, including the first and last table years. */
     const char *countries[] = { "IR", "US" };
     for (size_t i = 0; i < sizeof countries / sizeof countries[0]; i++)
@@ -52,6 +64,32 @@ main (void)
             }
         }
     }
+
+    /* Iranian month starts and the transition back to arithmetic dates. */
+    strcpy (country_crescent, "IR");
+    struct date safar = { 2000, 5, 6, 0 };
+    date_convert ("GC", "LH", &safar);
+    same_date (safar, (struct date) { 1421, 2, 1, 0 });
+    struct date muharram = { 2001, 3, 27, 0 };
+    date_convert ("GC", "LH", &muharram);
+    same_date (muharram, (struct date) { 1422, 1, 1, 0 });
+    const struct date starts[] = {
+        { 2022, 7, 30, 0 }, { 2023, 7, 19, 0 }, { 2024, 7, 7, 0 },
+        { 2025, 6, 27, 0 }, { 2026, 6, 16, 0 }, { 2027, 6, 6, 0 }
+    };
+    for (size_t i = 0; i < sizeof starts / sizeof starts[0]; i++)
+    {
+        struct date lunar = starts[i];
+        date_convert ("GC", "LH", &lunar);
+        same_date (lunar, (struct date) { 1444 + (int) i, 1, 1, 0 });
+    }
+    struct date eid = { 2022, 5, 3, 0 };
+    date_convert ("GC", "LH", &eid);
+    same_date (eid, (struct date) { 1443, 10, 1, 0 });
+    strcpy (country_crescent, "US");
+    struct date arithmetic = { 2026, 3, 21, 0 };
+    date_convert ("GC", "LH", &arithmetic);
+    same_date (arithmetic, (struct date) { 1447, 10, 2, 0 });
 
     struct date leap_day = { 2025, 3, 20, 0 };
     date_convert ("GC", "SH", &leap_day);

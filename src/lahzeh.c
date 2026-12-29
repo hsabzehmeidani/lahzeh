@@ -15,7 +15,7 @@ char country_crescent[LEN_COUNTRY + 1];
 int
 main (int argc, char *argv[])
 {
-    struct locale l = { "IR", "fa", "UTF-8", "Asia/Tehran" };
+    struct locale l = { "IR", "fa", "UTF-8", "Asia/Tehran", DIGITS_AUTO, false };
     if (!config_set (argc, argv, &l))
     {
         return EXIT_FAILURE;

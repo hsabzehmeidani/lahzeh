@@ -7,27 +7,9 @@
 
 #include "lahzeh.h"
 
-/*****************************************************************************/
-/**
- * Compare Integers
- *
- * @since 1.0.0
- */
-static int
-compare_integers (const void *a, const void *b)
-{
-    int left = *(const int *) a;
-    int right = *(const int *) b;
-    return (left > right) - (left < right);
-}
-/*****************************************************************************/
-/**
- * Leap Year (Solar Hijri)
- *
- * @since 1.0.0
- */
-bool
-solar_hijri_leap (int year)
+/* Index of the first leap year greater than or equal to year. */
+static size_t
+solar_leaps_before (int year, bool *is_leap)
 {
     static const int leap_years[] =
     { 4, 9, 13, 17, 21, 25, 29, 33, 37, 42, 46, 50, 54, 58, 62, 66, 71, 75, 79,
@@ -61,7 +43,32 @@ solar_hijri_leap (int year)
             1453, 1457, 1461, 1465, 1469, 1474, 1478, 1482, 1486, 1490, 1494,
             1498, 1502, 1507 };
     size_t count = sizeof leap_years / sizeof leap_years[0];
-    return bsearch (&year, leap_years, count, sizeof leap_years[0], compare_integers) != NULL;
+    size_t low = 0, high = count;
+    while (low < high)
+    {
+        size_t mid = low + (high - low) / 2;
+        if (leap_years[mid] < year)
+            low = mid + 1;
+        else
+            high = mid;
+    }
+    if (is_leap)
+        *is_leap = low < count && leap_years[low] == year;
+    return low;
+}
+
+bool
+solar_hijri_leap (int year)
+{
+    bool leap;
+    solar_leaps_before (year, &leap);
+    return leap;
+}
+
+int
+solar_days_before_year (int year)
+{
+    return (year - 1) * 365 + (int) solar_leaps_before (year, NULL);
 }
 /*****************************************************************************/
 /**

@@ -50,12 +50,8 @@ days_before_month (struct date d, int (*month_length) (int, int))
 int
 solar_hijri_days (struct date d)
 {
-    int days = d.day + days_before_month (d, solar_hijri_month_length);
-    for (int year = 1; year < d.year; year++)
-    {
-        days += 365 + solar_hijri_leap (year);
-    }
-    return days;
+    return solar_days_before_year (d.year)
+            + days_before_month (d, solar_hijri_month_length) + d.day;
 }
 
 int

@@ -2,6 +2,17 @@
 
 Release dates use the Gregorian calendar in YYYY-MM-DD format. This project follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.5.0 (2026-12-29)
+
+- Speed up Solar Hijri conversions by counting earlier leap years with a binary search.
+
+- Accept Persian and Arabic-Indic date inputs and select displayed date digits with `--digits`.
+- Add JSON Lines output for dates, events and times with `--json`.
+- Correct month starts in 1421–1422 AH and Shawwal 1443 in Iran and extend the month table through 1448 AH.
+- Use the last day of Safar and Dhu al-Qadah for the martyrdoms of Imam Reza and Imam Javad, including 30-day months.
+- Add Zoroaster’s birthday on Farvardin 6 and Father’s Day on Rajab 13.
+- Run regression tests and sanitizers on pushes and pull requests.
+
 ## 1.4.0 (2026-12-29)
 
 ### Added

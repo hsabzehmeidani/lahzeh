@@ -27,6 +27,22 @@ trim (char *text)
 static bool
 set_value (const char *key, const char *value, struct locale *l)
 {
+    if (strcmp (key, "digits") == 0)
+    {
+        if (strcmp (value, "fa") == 0)
+            l->digits = DIGITS_FA;
+        else if (strcmp (value, "en") == 0)
+            l->digits = DIGITS_EN;
+        else if (strcmp (value, "auto") == 0)
+            l->digits = DIGITS_AUTO;
+        else
+        {
+            fprintf (stderr, "Expected digits to be auto, fa or en.\n");
+            return false;
+        }
+        return true;
+    }
+
     const struct
     {
         const char *key;
@@ -121,7 +137,7 @@ const char *
 config_option (const char *option)
 {
     static const char *const options[] = {
-        "config", "path", "dformat", "country", "language", "charset", "timezone"
+        "config", "path", "dformat", "country", "language", "charset", "timezone", "digits"
     };
 
     if (strcmp (option, "-c") == 0)
@@ -156,6 +172,11 @@ config_set (int argc, char *argv[], struct locale *l)
             continue;
         }
 
+        if (strcmp (argv[i], "--json") == 0)
+        {
+            l->json = true;
+            continue;
+        }
         const char *key = config_option (argv[i]);
         if (key == NULL)
         {

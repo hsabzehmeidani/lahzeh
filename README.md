@@ -6,15 +6,15 @@ Lahzeh is a Linux command-line calendar for Solar Hijri, Lunar Hijri, and Gregor
 
 ## Portable Linux AppImage (x86_64)
 
-Download the AppImage and its SHA-256 checksum from [GitHub Releases](https://github.com/hsabzehmeidani/lahzeh/releases/tag/v1.4.0). In the download directory, run:
+Download the AppImage and its SHA-256 checksum from [GitHub Releases](https://github.com/hsabzehmeidani/lahzeh/releases/tag/v1.5.0). In the download directory, run:
 
 ```bash
-sha256sum -c Lahzeh-1.4.0-x86_64.AppImage.sha256
-chmod +x Lahzeh-1.4.0-x86_64.AppImage
-./Lahzeh-1.4.0-x86_64.AppImage -d -t -e
+sha256sum -c Lahzeh-1.5.0-x86_64.AppImage.sha256
+chmod +x Lahzeh-1.5.0-x86_64.AppImage
+./Lahzeh-1.5.0-x86_64.AppImage -d -t -e
 ```
 
-The launcher uses Bash and system time-zone data. If FUSE is unavailable, run `./Lahzeh-1.4.0-x86_64.AppImage --appimage-extract-and-run -d -t -e`.
+The launcher uses Bash and system time-zone data. If FUSE is unavailable, run `./Lahzeh-1.5.0-x86_64.AppImage --appimage-extract-and-run -d -t -e`.
 
 ## Build from source on Linux
 
@@ -67,6 +67,18 @@ The default installation prefix is `/usr/local`. Packagers can set `DESTDIR` to 
 
 Use `-sh`, `-lh`, or `-gc` with three integers in year, month, day order. The Gregorian example above shows `1404-12-29` in the Solar Hijri calendar. Invalid dates produce an error and a nonzero exit status. Add `-e` to include events with a date display or conversion.
 
+### Digits and JSON output
+
+Date inputs accept English, Persian and Arabic-Indic digits. Use `--digits fa` or `--digits en` for all three displayed dates. The default `auto` follows the language and calendar. The settings file also accepts `digits`.
+
+```bash
+./AppRun --digits fa --dformat YYYY-MM-DD -gc 2026 03 21
+./AppRun --json -e -sh ۱۴۰۵ ۰۱ ۰۱
+./AppRun --json -d -t
+```
+
+`--json` alone returns today's date. Each date or time request emits one JSON object per line. Dates contain numeric `year`, `month` and `day` fields under `SH`, `LH` and `GC`, plus `weekday` (Sunday 0 through Saturday 6). With `-e`, `events` contains the matching texts. Time records contain `time` and the UTC `offset`. Text formatting options only affect human-readable dates.
+
 ## Configuration
 
 | Setting | Default |
@@ -84,9 +96,11 @@ Pass a settings file with `--config FILE`. See the [sample settings file](res/co
 ## Calendar coverage
 
 - Solar Hijri and Lunar Hijri conversion inputs accept years 1–1500. Gregorian inputs accept years 1–2100. A converted date can fall outside those input ranges.
-- The Solar Hijri calculation uses the project's leap-year table.
-- For Iran, Lahzeh uses the bundled crescent-based Lunar Hijri month lengths for years 1421–1443 AH and calculates other years arithmetically. Dates outside that table can differ from Iranian crescent observations and official calendars. Other country settings use arithmetic Lunar Hijri dates throughout.
+- The Solar Hijri calculation uses the project's leap-year table. Its Nowruz dates agree with [Borkowski's model](https://www.astro.uni.torun.pl/~kb/Papers/EMP/PersianC-EMP.htm) from 1145 through 1500 SH. For earlier years the two methods differ by a day at 19 year starts. Historical conversions depend on the model.
+- For Iran, Lahzeh uses the bundled crescent-based Lunar Hijri month lengths for years 1421–1448 AH and calculates other years arithmetically. Dates outside that table can differ from Iranian crescent observations and official calendars. Other country settings use arithmetic Lunar Hijri dates throughout.
 - Dates before the Solar Hijri or Lunar Hijri epoch use a negative day offset from the first day of that calendar.
+
+The Iranian lunar table was checked against [Persian Calendar month lengths](https://github.com/persian-calendar/calendar/blob/122cc15fdfe7f28b56c83f05faab577b8f257cf4/src/commonMain/kotlin/io/github/persiancalendar/calendar/islamic/IranianIslamicDateConverter.kt). Month starts were cross-checked against [Qamari](https://github.com/roozbehp/qamari/blob/575d275ef169c0a18012506d473ba1008a1c10d0/consolidated.txt) where available through Shawwal 1447. The regression suite checks holiday dates against the official calendars for [1404](https://kargozin.com/wp-content/uploads/2025/03/Calendar-1404.pdf) and [1405](https://www.avazehgostar.com/file/pdf/calendar_1405). Future lunar dates are projections.
 
 ## Development
 

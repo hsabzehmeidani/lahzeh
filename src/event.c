@@ -8,24 +8,27 @@
 #include "lahzeh.h"
 
 static void
-print_event (const char *line, const char *opening, const char *closing)
+visit_line (char *line, const char *opening, const char *closing,
+            event_handler handler, void *context)
 {
-    const char *start = strstr (line, opening);
+    char *start = strstr (line, opening);
     if (start == NULL)
     {
         return;
     }
     start += strlen (opening);
-    const char *end = strstr (start, closing);
+    char *end = strstr (start, closing);
     if (end != NULL)
     {
-        fwrite (start, 1, (size_t) (end - start), stdout);
-        putchar ('\n');
+        *end = '\0';
+        handler (start, context);
+        *end = '<';
     }
 }
 
 void
-event (struct locale l, struct date d, const char *calendar)
+visit_events (struct locale l, struct date d, const char *calendar,
+              event_handler handler, void *context)
 {
     if (d.month < 1 || d.month > 12 || d.day < 1 || d.day > 31)
     {
@@ -49,9 +52,10 @@ event (struct locale l, struct date d, const char *calendar)
     char *line = NULL;
     size_t capacity = 0;
     bool in_month = false;
-    bool last_friday_of_ramadan = strcmp (calendar, "LH") == 0
-            && d.month == 9 && d.week == 5
-            && d.day + 7 > lunar_hijri_month_length (d.year, d.month);
+    bool lunar = strcmp (calendar, "LH") == 0;
+    int last_day = lunar ? lunar_hijri_month_length (d.year, d.month) : 0;
+    bool last_friday_of_ramadan = lunar && d.month == 9 && d.week == 5
+            && d.day + 7 > last_day;
 
     /* Each event in the bundled data occupies a single XML line. */
     while (getline (&line, &capacity, stream) >= 0)
@@ -62,11 +66,15 @@ event (struct locale l, struct date d, const char *calendar)
         }
         if (in_month)
         {
+            if (d.day == last_day)
+            {
+                visit_line (line, "<D_last>", "</D_last>", handler, context);
+            }
             if (last_friday_of_ramadan)
             {
-                print_event (line, "<D_J>", "</D_J>");
+                visit_line (line, "<D_J>", "</D_J>", handler, context);
             }
-            print_event (line, day_open, day_close);
+            visit_line (line, day_open, day_close, handler, context);
             if (strstr (line, month_close) != NULL)
             {
                 break;
