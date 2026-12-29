@@ -54,10 +54,10 @@ parse_number (const char *input, int *number)
 }
 
 static bool
-read_solar (int argc, char *argv[], int *index, int fields, struct date *date)
+read_solar (int argc, char *argv[], int *index, int fields, struct lahzeh_date *date)
 {
     int i = *index;
-    *date = (struct date) { 1, 1, 1, 0 };
+    *date = (struct lahzeh_date) { 1, 1, 1, 0 };
     if (argc - i <= fields || !parse_number (argv[i + 1], &date->year)
             || (fields >= 2 && !parse_number (argv[i + 2], &date->month))
             || (fields == 3 && !parse_number (argv[i + 3], &date->day)))
@@ -67,15 +67,17 @@ read_solar (int argc, char *argv[], int *index, int fields, struct date *date)
         return false;
     }
     *index += fields;
-    return solar_hijri_check (date);
+    return check_date (date, LAHZEH_SOLAR, LAHZEH_IRAN);
 }
 
 static bool
 solar_query (const char *option, int argc, char *argv[], int *index,
-             struct locale l, struct date today)
+             struct locale l, struct lahzeh_date today)
 {
-    date_convert ("GC", "SH", &today);
-    struct date input = today;
+    struct lahzeh_date dates[3];
+    convert_dates (today, LAHZEH_GREGORIAN, l.lunar_mode, dates);
+    today = dates[LAHZEH_SOLAR];
+    struct lahzeh_date input = today;
     bool month = strcmp (option, "--month") == 0;
     bool year = strcmp (option, "--year") == 0;
     bool week = strcmp (option, "--week") == 0;
@@ -93,16 +95,15 @@ solar_query (const char *option, int argc, char *argv[], int *index,
         print_calendar (l, input.year, year ? 0 : input.month);
     else if (week)
     {
-        struct date first = { input.year, 1, 1, 0 };
-        struct date gregorian = first;
-        date_convert ("SH", "GC", &gregorian);
-        int offset = (gregorian.week + 1) % 7;
+        struct lahzeh_date first = { input.year, 1, 1, 0 };
+        convert_dates (first, LAHZEH_SOLAR, l.lunar_mode, dates);
+        int offset = (dates[LAHZEH_SOLAR].week + 1) % 7;
         int elapsed = solar_hijri_days (input) - solar_hijri_days (first);
         print_measure (l, "week", 1 + (offset + elapsed) / 7);
     }
     else if (strcmp (option, "--diff") == 0)
     {
-        struct date end;
+        struct lahzeh_date end;
         if (!read_solar (argc, argv, index, 3, &end))
             return false;
         print_measure (l, "days", abs (solar_hijri_days (end) - solar_hijri_days (input)));
@@ -123,12 +124,9 @@ solar_query (const char *option, int argc, char *argv[], int *index,
 
 int
 command_line_options (int argc, char *argv[], struct locale l,
-                      struct date d, struct time t)
+                      struct lahzeh_date d, struct time t)
 {
     static const char *const conversion_options[] = { "-sh", "-lh", "-gc" };
-    static bool (*const validate[]) (const struct date *) = {
-        solar_hijri_check, lunar_hijri_check, gregorian_check
-    };
 
     if (argc == 1)
     {
@@ -147,17 +145,17 @@ command_line_options (int argc, char *argv[], struct locale l,
         }
         else if (strcmp (option, "-d") == 0 || strcmp (option, "--date") == 0)
         {
-            struct date dates[3];
-            convert_dates (d, 2, dates);
+            struct lahzeh_date dates[3];
+            convert_dates (d, LAHZEH_GREGORIAN, l.lunar_mode, dates);
             print_dates (l, dates, -1);
             displayed = true;
         }
         else if (strcmp (option, "--tomorrow") == 0 || strcmp (option, "--yesterday") == 0)
         {
-            struct date day, dates[3];
+            struct lahzeh_date day, dates[3];
             int offset = strcmp (option, "--tomorrow") == 0 ? 1 : -1;
             gregorian_date (gregorian_days (d) + offset, &day);
-            convert_dates (day, 2, dates);
+            convert_dates (day, LAHZEH_GREGORIAN, l.lunar_mode, dates);
             print_dates (l, dates, -1);
             displayed = true;
         }
@@ -204,7 +202,7 @@ command_line_options (int argc, char *argv[], struct locale l,
                 fprintf (stderr, "Unknown option '%s'. Try --help.\n", option);
                 return EXIT_FAILURE;
             }
-            struct date input = { 0 };
+            struct lahzeh_date input = { 0 };
             if (argc - i <= 3 || !parse_number (argv[i + 1], &input.year)
                     || !parse_number (argv[i + 2], &input.month)
                     || !parse_number (argv[i + 3], &input.day))
@@ -212,12 +210,12 @@ command_line_options (int argc, char *argv[], struct locale l,
                 fprintf (stderr, "Option '%s' requires a date in YYYY MM DD form.\n", option);
                 return EXIT_FAILURE;
             }
-            if (!validate[source] (&input))
+            struct lahzeh_date dates[3];
+            if (!lahzeh_convert (source, l.lunar_mode, input, dates))
             {
+                check_date (&input, source, l.lunar_mode);
                 return EXIT_FAILURE;
             }
-            struct date dates[3];
-            convert_dates (input, source, dates);
             print_dates (l, dates, source);
             displayed = true;
             i += 3;
@@ -225,8 +223,8 @@ command_line_options (int argc, char *argv[], struct locale l,
     }
     if (l.json && !displayed)
     {
-        struct date dates[3];
-        convert_dates (d, 2, dates);
+        struct lahzeh_date dates[3];
+        convert_dates (d, LAHZEH_GREGORIAN, l.lunar_mode, dates);
         print_dates (l, dates, -1);
     }
     return EXIT_SUCCESS;

@@ -5,14 +5,23 @@
  * @license GNU General Public License (GPLv3+)
  */
 
-#include "lahzeh.h"
+#include "calendar.h"
+
+static int
+year_length (enum lahzeh_calendar calendar, int year, enum lahzeh_lunar_mode mode)
+{
+    if (calendar == LAHZEH_LUNAR)
+        return 354 + lunar_hijri_leap (year, mode);
+    return 365 + (calendar == LAHZEH_SOLAR ? solar_hijri_leap (year) : gregorian_leap (year));
+}
 
 /* Day 1 is the first day of the calendar. Earlier dates keep the
  * historical representation of a negative day offset from the epoch. */
 static void
-date_from_days (int days, struct date *d, int weekday_offset, int common_year,
-                bool (*is_leap) (int), int (*month_length) (int, int))
+date_from_days (int days, struct lahzeh_date *d, enum lahzeh_calendar calendar,
+                enum lahzeh_lunar_mode mode)
 {
+    int weekday_offset = calendar == LAHZEH_GREGORIAN ? 0 : 4;
     d->week = ((days % 7 + weekday_offset) % 7 + 7) % 7;
     d->year = 1;
     d->month = 1;
@@ -25,10 +34,10 @@ date_from_days (int days, struct date *d, int weekday_offset, int common_year,
     }
 
     /* A year has at most 366 days, so this skips only complete years. */
-    if (common_year == 365)
+    if (calendar != LAHZEH_LUNAR)
     {
         d->year += (days - 1) / 366;
-        int days_before = is_leap == solar_hijri_leap
+        int days_before = calendar == LAHZEH_SOLAR
                 ? solar_days_before_year (d->year) : gregorian_days (*d) - 1;
         days -= days_before;
     }
@@ -41,40 +50,39 @@ date_from_days (int days, struct date *d, int weekday_offset, int common_year,
         d->year += cycles * LH_CYCLE_YEARS;
     }
 
-    int length = common_year + is_leap (d->year);
+    int length = year_length (calendar, d->year, mode);
     while (days > length)
     {
         days -= length;
         d->year++;
-        length = common_year + is_leap (d->year);
+        length = year_length (calendar, d->year, mode);
     }
 
-    length = month_length (d->year, d->month);
+    length = calendar_month_length (calendar, mode, d->year, d->month);
     while (days > length)
     {
         days -= length;
         d->month++;
-        length = month_length (d->year, d->month);
+        length = calendar_month_length (calendar, mode, d->year, d->month);
     }
 
     d->day = days;
 }
 
 void
-solar_hijri_date (int days, struct date *d)
+solar_hijri_date (int days, struct lahzeh_date *d)
 {
-    date_from_days (days, d, 4, 365, solar_hijri_leap, solar_hijri_month_length);
+    date_from_days (days, d, LAHZEH_SOLAR, LAHZEH_IRAN);
 }
 
 void
-lunar_hijri_date (int days, struct date *d)
+lunar_hijri_date (int days, struct lahzeh_date *d, enum lahzeh_lunar_mode mode)
 {
-    date_from_days (days, d, 4, 354, lunar_hijri_leap, lunar_hijri_month_length);
+    date_from_days (days, d, LAHZEH_LUNAR, mode);
 }
 
 void
-gregorian_date (int days, struct date *d)
+gregorian_date (int days, struct lahzeh_date *d)
 {
-    date_from_days (days, d, 0, 365, gregorian_leap,
-                    gregorian_month_length);
+    date_from_days (days, d, LAHZEH_GREGORIAN, LAHZEH_IRAN);
 }

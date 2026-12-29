@@ -1,7 +1,7 @@
 #include "lahzeh.h"
 
 static void
-print_text_dates (struct locale l, struct date dates[], int highlighted)
+print_text_dates (struct locale l, struct lahzeh_date dates[], int highlighted)
 {
     const char *bold = l.no_color ? "" : SET;
     const char *reset = l.no_color ? "" : RST;
@@ -56,14 +56,14 @@ print_event (const char *text, void *context)
 }
 
 void
-print_dates (struct locale l, struct date dates[], int highlighted)
+print_dates (struct locale l, struct lahzeh_date dates[], int highlighted)
 {
     if (l.json)
     {
         putchar ('{');
         for (int i = 0; i < 3; i++)
         {
-            struct date d = dates[i];
+            struct lahzeh_date d = dates[i];
             printf ("%s\"%s\":{\"year\":%d,\"month\":%d,\"day\":%d}",
                     i ? "," : "", calendars[i], d.year, d.month, d.day);
         }
@@ -122,22 +122,22 @@ print_measure (struct locale l, const char *name, int number)
 static void
 print_month (struct locale l, int year, int month)
 {
-    struct date first = { year, month, 1, 0 };
+    struct lahzeh_date first = { year, month, 1, 0 };
     int length = solar_hijri_month_length (year, month);
     if (l.json)
     {
         for (int day = 1; day <= length; day++)
         {
-            struct date dates[3];
-            convert_dates ((struct date) { year, month, day, 0 }, 0, dates);
+            struct lahzeh_date dates[3];
+            convert_dates ((struct lahzeh_date) { year, month, day, 0 }, LAHZEH_SOLAR, l.lunar_mode, dates);
             print_dates (l, dates, -1);
         }
         return;
     }
 
-    struct date gregorian = first;
-    date_convert ("SH", "GC", &gregorian);
-    int offset = (gregorian.week + 1) % 7;
+    struct lahzeh_date dates[3];
+    convert_dates (first, LAHZEH_SOLAR, l.lunar_mode, dates);
+    int offset = (dates[LAHZEH_SOLAR].week + 1) % 7;
     char y[LEN_DIGITS], m[LEN_DIGITS];
     bool localized = solar_digits (l);
     format_number (y, 4, year, localized);
@@ -179,15 +179,15 @@ check_holiday (const char *text, void *context)
 }
 
 void
-print_holidays (struct locale l, struct date today)
+print_holidays (struct locale l, struct lahzeh_date today)
 {
     int start = gregorian_days (today);
     l.events = true;
     for (int offset = 0; offset < 365; offset++)
     {
-        struct date day, dates[3];
+        struct lahzeh_date day, dates[3];
         gregorian_date (start + offset, &day);
-        convert_dates (day, 2, dates);
+        convert_dates (day, LAHZEH_GREGORIAN, l.lunar_mode, dates);
         bool holiday = false;
         for (int i = 0; i < 3 && !holiday; i++)
             visit_events (l, dates[i], i, check_holiday, &holiday);

@@ -64,7 +64,7 @@ load_catalog (struct event_catalog *catalog, const char *country, int calendar)
 }
 
 void
-visit_events (struct locale l, struct date d, int calendar,
+visit_events (struct locale l, struct lahzeh_date d, int calendar,
               event_handler handler, void *context)
 {
     if (d.month < 1 || d.month > 12 || d.day < 1 || d.day > 31)
@@ -80,7 +80,7 @@ visit_events (struct locale l, struct date d, int calendar,
     char day_open[16], day_close[16];
     snprintf (day_open, sizeof day_open, "<D%d>", d.day);
     snprintf (day_close, sizeof day_close, "</D%d>", d.day);
-    int last_day = calendar == 1 ? lunar_hijri_month_length (d.year, d.month) : 0;
+    int last_day = calendar == 1 ? lunar_hijri_month_length (d.year, d.month, l.lunar_mode) : 0;
     bool last_friday = calendar == 1 && d.month == 9 && d.week == 5 && d.day + 7 > last_day;
 
     while (*line)
