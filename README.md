@@ -96,11 +96,11 @@ Pass a settings file with `--config FILE`. See the [sample settings file](res/co
 ## Calendar coverage
 
 - Solar Hijri and Lunar Hijri conversion inputs accept years 1–1500. Gregorian inputs accept years 1–2100. A converted date can fall outside those input ranges.
-- The Solar Hijri calculation uses the project's leap-year table.
+- The Solar Hijri calculation uses the project's leap-year table. Its Nowruz dates agree with [Borkowski's model](https://www.astro.uni.torun.pl/~kb/Papers/EMP/PersianC-EMP.htm) from 1145 through 1500 SH. For earlier years the two methods differ by a day at 19 year starts. Historical conversions depend on the model.
 - For Iran, Lahzeh uses the bundled crescent-based Lunar Hijri month lengths for years 1421–1448 AH and calculates other years arithmetically. Dates outside that table can differ from Iranian crescent observations and official calendars. Other country settings use arithmetic Lunar Hijri dates throughout.
 - Dates before the Solar Hijri or Lunar Hijri epoch use a negative day offset from the first day of that calendar.
 
-The 1443–1448 AH update uses [Persian Calendar month lengths](https://github.com/persian-calendar/calendar/blob/122cc15fdfe7f28b56c83f05faab577b8f257cf4/src/commonMain/kotlin/io/github/persiancalendar/calendar/islamic/IranianIslamicDateConverter.kt). Month starts were cross-checked against [Qamari](https://github.com/roozbehp/qamari/blob/main/consolidated.txt) where available through Shawwal 1447. The [official 1405 calendar](https://www.avazehgostar.com/file/pdf/calendar_1405#page=3) lists Eid al-Fitr on Nowruz and Zoroaster’s birthday on Farvardin 6. Future lunar dates are projections.
+The Iranian lunar table was checked against [Persian Calendar month lengths](https://github.com/persian-calendar/calendar/blob/122cc15fdfe7f28b56c83f05faab577b8f257cf4/src/commonMain/kotlin/io/github/persiancalendar/calendar/islamic/IranianIslamicDateConverter.kt). Month starts were cross-checked against [Qamari](https://github.com/roozbehp/qamari/blob/575d275ef169c0a18012506d473ba1008a1c10d0/consolidated.txt) where available through Shawwal 1447. The regression suite checks holiday dates against the official calendars for [1404](https://kargozin.com/wp-content/uploads/2025/03/Calendar-1404.pdf) and [1405](https://www.avazehgostar.com/file/pdf/calendar_1405). Future lunar dates are projections.
 
 ## Development
 

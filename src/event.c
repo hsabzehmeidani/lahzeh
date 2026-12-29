@@ -52,9 +52,10 @@ visit_events (struct locale l, struct date d, const char *calendar,
     char *line = NULL;
     size_t capacity = 0;
     bool in_month = false;
-    bool last_friday_of_ramadan = strcmp (calendar, "LH") == 0
-            && d.month == 9 && d.week == 5
-            && d.day + 7 > lunar_hijri_month_length (d.year, d.month);
+    bool lunar = strcmp (calendar, "LH") == 0;
+    int last_day = lunar ? lunar_hijri_month_length (d.year, d.month) : 0;
+    bool last_friday_of_ramadan = lunar && d.month == 9 && d.week == 5
+            && d.day + 7 > last_day;
 
     /* Each event in the bundled data occupies a single XML line. */
     while (getline (&line, &capacity, stream) >= 0)
@@ -65,6 +66,10 @@ visit_events (struct locale l, struct date d, const char *calendar,
         }
         if (in_month)
         {
+            if (d.day == last_day)
+            {
+                visit_line (line, "<D_last>", "</D_last>", handler, context);
+            }
             if (last_friday_of_ramadan)
             {
                 visit_line (line, "<D_J>", "</D_J>", handler, context);

@@ -1,5 +1,6 @@
 """Exercise the installed command-line interface using bundled resources."""
 
+from datetime import date, timedelta
 import json
 import re
 import subprocess
@@ -50,6 +51,46 @@ assert json.loads(records[1])["offset"] == "+0000"
 date_args = ["--dformat", "YYYY-MM-DD", "-gc", "2026", "3", "21"]
 assert "۲۰۲۶-۰۳-۲۱" in output("--digits", "fa", *date_args)
 assert "1405-01-01" in output("--digits", "en", *date_args)
+
+# Official Iranian calendars, excluding ordinary Fridays. Check every day
+# to catch missing holidays as well as events printed on the wrong day.
+holidays = {
+    1404: [
+        [1, 2, 3, 4, 11, 12, 13], [4], [14, 15, 16, 24], [14, 15],
+        [23, 31], [2, 10, 19], [], [], [3], [13, 27], [15, 22], [20, 29],
+    ],
+    1405: [
+        [1, 2, 3, 4, 12, 13, 25], [], [6, 14, 15], [3, 4],
+        [13, 21, 22, 30], [8], [], [22], [], [2, 16], [4, 22], [9, 19, 20, 29],
+    ],
+}
+for year, months in holidays.items():
+    gregorian = date(year + 621, 3, 21)
+    for month, expected in enumerate(months, 1):
+        length = 31 if month <= 6 else 29 if month == 12 else 30
+        args = ["--json", "-e"]
+        for day in range(1, length + 1):
+            args.extend(["-sh", str(year), str(month), str(day)])
+        result = run(*args)
+        assert result.returncode == 0, result.stderr
+        records = [json.loads(line) for line in result.stdout.splitlines()]
+        assert len(records) == length
+        actual = []
+        for day, record in enumerate(records, 1):
+            assert record["GC"] == {"year": gregorian.year, "month": gregorian.month,
+                                    "day": gregorian.day}
+            assert record["weekday"] == gregorian.isoweekday() % 7
+            gregorian += timedelta(days=1)
+            if any("تعطیل" in event for event in record["events"]):
+                actual.append(day)
+        assert actual == expected, (year, month, actual)
+
+assert "جوادالائمه" not in output("-e", "-lh", "1444", "11", "29")
+assert "جوادالائمه" in output("-e", "-lh", "1444", "11", "30")
+assert "جوادالائمه" in output("-e", "-lh", "1447", "11", "29")
+assert "روز پدر" in output("-e", "-sh", "1404", "10", "13")
+assert "روز جهانی قدس" not in output("-e", "-sh", "1405", "12", "7")
+assert "روز جهانی قدس" in output("-e", "-sh", "1405", "12", "14")
 
 for arguments in [
     ("--digits", "invalid", "-d"),
