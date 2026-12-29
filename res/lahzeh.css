@@ -1,0 +1,155 @@
+@define-color ink #28233f;
+@define-color iris #6145d9;
+@define-color canvas #f1f0fa;
+@define-color rose #cc365c;
+@define-color muted #706b85;
+
+.lahzeh {
+  font-family: "Vazirmatn", "Noto Sans Arabic UI", sans-serif;
+  font-size: 14px;
+  color: @ink;
+  background: @canvas;
+  border-radius: 22px;
+}
+.lahzeh headerbar {
+  background: @canvas;
+  color: @ink;
+  border: none;
+  box-shadow: none;
+  padding: 1px 10px;
+  min-height: 46px;
+  border-radius: 22px 22px 0 0;
+}
+.lahzeh headerbar .title { font-size: 17px; font-weight: 800; }
+.lahzeh headerbar windowcontrols button { color: @ink; }
+.lahzeh .body { padding: 0 14px 14px; }
+.lahzeh .calendar, .lahzeh .details {
+  border-radius: 20px;
+  background: white;
+}
+.lahzeh .calendar { padding: 14px 18px 12px; }
+.lahzeh .calendar button.day, .lahzeh .nav, .lahzeh .heading > button, .lahzeh .go-today {
+  border: 1px solid transparent;
+  box-shadow: none;
+  text-shadow: none;
+  border-radius: 14px;
+  background: transparent;
+  color: @ink;
+  padding: 0;
+}
+.lahzeh .go-today {
+  padding: 0 19px;
+  min-height: 28px;
+  border-radius: 18px;
+  background: #e1dbff;
+  color: #4d32bf;
+  font-weight: 700;
+}
+.lahzeh .go-today:hover { background: #d6ccff; }
+.lahzeh .nav {
+  min-height: 30px;
+  min-width: 32px;
+  background: #f4f2fc;
+  border-radius: 12px;
+  color: @iris;
+}
+.lahzeh .nav:disabled { color: #b8b1d4; }
+.lahzeh .heading > button { font-size: 19px; font-weight: 800; padding: 0 10px; }
+.lahzeh .heading > button arrow { color: @iris; }
+.lahzeh .heading popover contents {
+  background: white;
+  color: @ink;
+  border-radius: 18px;
+  border: 1px solid #e2dff5;
+  padding: 12px;
+}
+.lahzeh .heading popover arrow { background: white; }
+.lahzeh .heading popover dropdown > button, .lahzeh .heading popover spinbutton {
+  background: #f3f1fc;
+  color: @ink;
+  border: none;
+  border-radius: 10px;
+  box-shadow: none;
+  text-shadow: none;
+}
+.lahzeh .heading popover spinbutton button {
+  background: transparent;
+  color: @iris;
+  border: none;
+  box-shadow: none;
+}
+.lahzeh .heading popover spinbutton button:hover { background: #e6deff; }
+.lahzeh .heading popover button.suggested-action {
+  background: @iris;
+  color: white;
+  border-radius: 12px;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+.lahzeh .heading popover button.suggested-action:hover { background: #4932b3; }
+.lahzeh .calendar .weekday, .lahzeh .calendar grid .friday {
+  color: @muted;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 0;
+}
+.lahzeh .calendar button.day {
+  font-size: 17px;
+  font-weight: 600;
+  min-height: 36px;
+  min-width: 38px;
+}
+.lahzeh .calendar .friday, .lahzeh .calendar button.holiday { color: @rose; }
+.lahzeh .calendar button.day:hover, .lahzeh .nav:hover,
+.lahzeh .heading > button:hover { background-color: #efecff; }
+.lahzeh .calendar button.day.marked {
+  background-image: radial-gradient(circle at 50% 84%, #9074ef 1.6px, transparent 2.5px);
+}
+.lahzeh .calendar button.day.today { border-color: #987cf7; }
+.lahzeh .calendar button.day.selected {
+  background-color: @iris;
+  color: white;
+  border-color: @iris;
+}
+.lahzeh .calendar button.day.selected.marked {
+  background-image: radial-gradient(circle at 50% 84%, #ffda91 1.6px, transparent 2.5px);
+}
+.lahzeh .calendar button:focus-visible { outline: 2px solid #9881eb; outline-offset: 1px; }
+.lahzeh .key {
+  font-size: 12px;
+  padding-top: 9px;
+  border-top: 1px solid #efedf6;
+}
+.lahzeh .marker { color: @iris; }
+
+.lahzeh .date {
+  color: white;
+  padding: 12px 12px 43px;
+  border-radius: 20px;
+  background-color: #5740c9;
+  background-image:
+    radial-gradient(ellipse 80% 31% at 108% 108%, #382492 99%, transparent 100%),
+    radial-gradient(ellipse 78% 31% at -8% 108%, #4328aa 99%, transparent 100%),
+    radial-gradient(ellipse 65% 40% at 101% 111%, #8664eb 99%, transparent 100%),
+    radial-gradient(ellipse 72% 35% at 13% 115%, #a78bff 99%, transparent 100%),
+    radial-gradient(circle at 82% 71%, #ffbd88 16px, transparent 17px),
+    radial-gradient(circle at 12% 18%, #fff2c7 1.5px, transparent 2px),
+    radial-gradient(circle at 22% 33%, #d3c0ff 1px, transparent 1.5px),
+    radial-gradient(circle at 76% 26%, #dac9ff 1.5px, transparent 2px),
+    radial-gradient(circle at 90% 12%, #e5deff 1px, transparent 1.5px);
+}
+.lahzeh .name { font-size: 15px; font-weight: 500; color: #f0ebff; }
+.lahzeh .number { font-size: 50px; font-weight: 800; }
+.lahzeh .solar { font-size: 16px; font-weight: 600; }
+.lahzeh .details { padding: 16px; font-size: 13px; }
+.lahzeh .caption { color: @muted; }
+.lahzeh .equivalent { font-weight: 600; }
+.lahzeh .events-title {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid #efedf6;
+  color: @iris;
+  font-weight: 700;
+  font-size: 14px;
+}

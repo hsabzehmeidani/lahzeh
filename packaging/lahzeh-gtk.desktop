@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lahzeh Calendar
+Name[fa]=تقویم لحظه
+Exec=lahzeh-gtk
+Icon=lahzeh
+Terminal=false
+Categories=Office;Calendar;

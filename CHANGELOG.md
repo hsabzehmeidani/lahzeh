@@ -4,6 +4,8 @@ Release dates use the Gregorian calendar in YYYY-MM-DD format. This project foll
 
 ## Unreleased
 
+- Add an optional Persian GTK 4 calendar with month navigation, date equivalents and Iranian events.
+
 - Build the calendar core as static and shared C libraries with a public API for conversions and month lengths.
 - Select the Iranian or arithmetic lunar calendar per call and share the conversion code with the CLI.
 
