@@ -181,6 +181,7 @@ option_help (void)
     printf ("                          -gc 2026 03 20\n");
     printf ("\n");
 
+    printf ("Output (date inputs accept English, Persian and Arabic-Indic digits):\n");
     printf ("  --json              one JSON object per date or time (default: today)\n");
     printf ("  --digits MODE       date digits: auto, fa or en\n\n");
     printf ("Configuration:\n");

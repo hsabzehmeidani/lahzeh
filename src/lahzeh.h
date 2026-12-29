@@ -17,7 +17,7 @@
 #include <libintl.h>
 
 #define APP_NAME    "lahzeh"
-#define APP_VERSION "1.5.0-dev"
+#define APP_VERSION "1.5.0"
 
 #define _(string) gettext(string)
 
@@ -128,6 +128,9 @@ command_line_options (int argc,
                       struct time t);
 
 /* The functions in leap_year.c */
+
+int
+solar_days_before_year (int year);
 
 bool
 solar_hijri_leap (int year);

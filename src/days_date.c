@@ -23,6 +23,13 @@ date_from_days (int days, struct date *d, int weekday_offset, int common_year,
         return;
     }
 
+    /* A year has at most 366 days, so this skips only complete years. */
+    if (is_leap == solar_hijri_leap)
+    {
+        d->year += (days - 1) / 366;
+        days -= solar_days_before_year (d->year);
+    }
+
     int length = common_year + is_leap (d->year);
     while (days > length)
     {
