@@ -53,6 +53,72 @@ parse_number (const char *input, int *number)
     return true;
 }
 
+static bool
+read_solar (int argc, char *argv[], int *index, int fields, struct date *date)
+{
+    int i = *index;
+    *date = (struct date) { 1, 1, 1, 0 };
+    if (argc - i <= fields || !parse_number (argv[i + 1], &date->year)
+            || (fields >= 2 && !parse_number (argv[i + 2], &date->month))
+            || (fields == 3 && !parse_number (argv[i + 3], &date->day)))
+    {
+        fprintf (stderr, "Expected a Solar Hijri %s.\n",
+                 fields == 1 ? "year" : fields == 2 ? "year and month" : "date (YYYY MM DD)");
+        return false;
+    }
+    *index += fields;
+    return solar_hijri_check (date);
+}
+
+static bool
+solar_query (const char *option, int argc, char *argv[], int *index,
+             struct locale l, struct date today)
+{
+    date_convert ("GC", "SH", &today);
+    struct date input = today;
+    bool month = strcmp (option, "--month") == 0;
+    bool year = strcmp (option, "--year") == 0;
+    bool week = strcmp (option, "--week") == 0;
+    bool has_value = *index + 1 < argc && argv[*index + 1][0] != '-';
+    if (has_value || !(month || year || week))
+    {
+        int fields = month ? 2 : year ? 1 : 3;
+        if (!read_solar (argc, argv, index, fields, &input))
+            return false;
+    }
+
+    if (month || year)
+        print_calendar (l, input.year, year ? 0 : input.month);
+    else if (week)
+    {
+        struct date first = { input.year, 1, 1, 0 };
+        struct date gregorian = first;
+        date_convert ("SH", "GC", &gregorian);
+        int offset = (gregorian.week + 1) % 7;
+        int elapsed = solar_hijri_days (input) - solar_hijri_days (first);
+        print_measure (l, "week", 1 + (offset + elapsed) / 7);
+    }
+    else if (strcmp (option, "--diff") == 0)
+    {
+        struct date end;
+        if (!read_solar (argc, argv, index, 3, &end))
+            return false;
+        print_measure (l, "days", abs (solar_hijri_days (end) - solar_hijri_days (input)));
+    }
+    else
+    {
+        if (solar_hijri_days (input) > solar_hijri_days (today))
+        {
+            fprintf (stderr, "Birth date is in the future.\n");
+            return false;
+        }
+        bool before_birthday = today.month < input.month
+                || (today.month == input.month && today.day < input.day);
+        print_measure (l, "age", today.year - input.year - before_birthday);
+    }
+    return true;
+}
+
 int
 command_line_options (int argc, char *argv[], struct locale l,
                       struct date d, struct time t)
@@ -84,7 +150,29 @@ command_line_options (int argc, char *argv[], struct locale l,
             print_dates (l, dates, -1);
             displayed = true;
         }
-        else if (strcmp (option, "--json") == 0)
+        else if (strcmp (option, "--tomorrow") == 0 || strcmp (option, "--yesterday") == 0)
+        {
+            struct date day, dates[3];
+            int offset = strcmp (option, "--tomorrow") == 0 ? 1 : -1;
+            gregorian_date (gregorian_days (d) + offset, &day);
+            convert_dates (day, 2, dates);
+            print_dates (l, dates, -1);
+            displayed = true;
+        }
+        else if (strcmp (option, "--holidays") == 0)
+        {
+            print_holidays (l, d);
+            displayed = true;
+        }
+        else if (strcmp (option, "--month") == 0 || strcmp (option, "--year") == 0
+                 || strcmp (option, "--week") == 0 || strcmp (option, "--age") == 0
+                 || strcmp (option, "--diff") == 0)
+        {
+            if (!solar_query (option, argc, argv, &i, l, d))
+                return EXIT_FAILURE;
+            displayed = true;
+        }
+        else if (strcmp (option, "--json") == 0 || strcmp (option, "--no-color") == 0)
         {
             continue;
         }
@@ -172,6 +260,14 @@ option_help (void)
     printf ("  -e,  --event        include events with date output\n");
     printf ("\n");
 
+    printf ("  --yesterday, --tomorrow  display the adjacent local date\n");
+    printf ("  --holidays          holidays in the next 365 days including today\n\n");
+    printf ("Solar Hijri queries:\n");
+    printf ("  --month [YYYY MM]   month grid (default: current month)\n");
+    printf ("  --year [YYYY]       twelve month grids (default: current year)\n");
+    printf ("  --week [YYYY MM DD] week number, starting Saturday (default: today)\n");
+    printf ("  --age YYYY MM DD    completed years since birth\n");
+    printf ("  --diff YYYY MM DD YYYY MM DD   absolute distance in days\n\n");
     printf ("Conversion:\n");
     printf ("  -sh YYYY MM DD      convert a Solar Hijri date\n");
     printf ("                          -sh 1405 01 01\n");
@@ -182,7 +278,8 @@ option_help (void)
     printf ("\n");
 
     printf ("Output (date inputs accept English, Persian and Arabic-Indic digits):\n");
-    printf ("  --json              one JSON object per date or time (default: today)\n");
+    printf ("  --no-color          omit terminal escape codes\n");
+    printf ("  --json              one JSON object per result (default: today)\n");
     printf ("  --digits MODE       date digits: auto, fa or en\n\n");
     printf ("Configuration:\n");
     printf ("  -c,  --config FILE  specify config file\n");

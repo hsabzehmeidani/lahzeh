@@ -17,7 +17,7 @@
 #include <libintl.h>
 
 #define APP_NAME    "lahzeh"
-#define APP_VERSION "1.5.0"
+#define APP_VERSION "1.6.0-dev"
 
 #define _(string) gettext(string)
 
@@ -46,7 +46,7 @@
 #define RST ESC "[0m"  /* Reset / Normal (all attributes off) */
 #define SET ESC "[1m"  /* Bold Format */
 #define CLR ESC "[94m" /* Light Blue Color */
-extern int date_event;
+
 
 extern char path[LEN_PATH];
 
@@ -62,6 +62,8 @@ struct locale
     char timezone[LEN_TIMEZONE + 1];
     enum { DIGITS_AUTO, DIGITS_FA, DIGITS_EN } digits;
     bool json;
+    bool no_color;
+    bool events;
 };
 
 struct date
@@ -107,6 +109,8 @@ date_convert (const char *c1,
               const char *c2,
               struct date *d);
 void
+format_number (char output[LEN_DIGITS], int width, int number, bool localized);
+void
 format_date (struct locale l, struct date d, const char *c, const char *f,
              char output[LEN_PRINT]);
 
@@ -118,6 +122,13 @@ void
 print_dates (struct locale l, struct date dates[], int highlighted);
 void
 print_time (struct locale l, struct time t);
+
+void
+print_calendar (struct locale l, int year, int month);
+void
+print_holidays (struct locale l, struct date today);
+void
+print_measure (struct locale l, const char *name, int number);
 
 /* The functions in option.c */
 int

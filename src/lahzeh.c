@@ -7,7 +7,6 @@
 
 #include "lahzeh.h"
 
-int date_event;
 char path[LEN_PATH] = ".";
 char dformat[LEN_FORMAT + 1] = "WWWW DD MMMM YYYY";
 char country_crescent[LEN_COUNTRY + 1];
@@ -15,7 +14,10 @@ char country_crescent[LEN_COUNTRY + 1];
 int
 main (int argc, char *argv[])
 {
-    struct locale l = { "IR", "fa", "UTF-8", "Asia/Tehran", DIGITS_AUTO, false };
+    struct locale l = {
+        .country = "IR", .language = "fa", .charset = "UTF-8",
+        .timezone = "Asia/Tehran", .digits = DIGITS_AUTO
+    };
     if (!config_set (argc, argv, &l))
     {
         return EXIT_FAILURE;

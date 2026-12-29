@@ -93,7 +93,7 @@ convert_dates (struct date input, int source, struct date dates[3])
 
 /* A signed 32-bit integer requires at most 11 characters, plus the NUL.
  * The localized digits each occupy two bytes in UTF-8. */
-static void
+void
 format_number (char output[LEN_DIGITS], int width, int number, bool localized)
 {
     static const char digits[] = "۰۱۲۳۴۵۶۷۸۹";

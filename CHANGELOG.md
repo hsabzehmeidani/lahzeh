@@ -2,6 +2,11 @@
 
 Release dates use the Gregorian calendar in YYYY-MM-DD format. This project follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+- Add Solar Hijri month and year grids, Saturday-based week numbers, age and day differences.
+- Show yesterday, tomorrow and upcoming holidays. Support plain terminal output with `--no-color`.
+
 ## 1.5.0 (2026-12-29)
 
 - Speed up Solar Hijri conversions by counting earlier leap years with a binary search.

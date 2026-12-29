@@ -79,6 +79,23 @@ Date inputs accept English, Persian and Arabic-Indic digits. Use `--digits fa` o
 
 `--json` alone returns today's date. Each date or time request emits one JSON object per line. Dates contain numeric `year`, `month` and `day` fields under `SH`, `LH` and `GC`, plus `weekday` (Sunday 0 through Saturday 6). With `-e`, `events` contains the matching texts. Time records contain `time` and the UTC `offset`. Text formatting options only affect human-readable dates.
 
+### Solar Hijri tools (1.6.0 development builds)
+
+Run these examples from the development checkout after building with `make`.
+
+| Command | Result |
+| --- | --- |
+| `./AppRun --month ۱۴۰۵ ۰۱` | Saturday-first month grid. Omit both values for the current month. |
+| `./AppRun --year 1405` | Twelve month grids. Omit the year for the current year. |
+| `./AppRun --week 1405 01 08` | Week 2. Week 1 contains Farvardin 1 and each Saturday begins a new week. Omit the date for today. |
+| `./AppRun --age 1370 05 12` | Completed years as of today. A birthday on Esfand 30 advances on Farvardin 1 in common years. |
+| `./AppRun --diff 1403 12 29 1404 01 01` | Absolute distance in days (2 in this example). |
+| `./AppRun --holidays` | Dates marked as holidays in the bundled events over 365 days starting today. Includes all events on those dates. |
+| `./AppRun --yesterday --tomorrow -e` | Previous and next local calendar dates with events. |
+| `./AppRun --no-color -d -t` | Date and time without ANSI formatting. |
+
+The configured time zone determines today. With `--json`, month and year queries emit one record per day, and `-e` adds events to those records. Measurements use numeric `age`, `days` or `week` fields.
+
 ## Configuration
 
 | Setting | Default |
