@@ -17,7 +17,7 @@
 #include <libintl.h>
 
 #define APP_NAME    "lahzeh"
-#define APP_VERSION "1.6.0-dev"
+#define APP_VERSION "1.6.0"
 
 #define _(string) gettext(string)
 
@@ -34,6 +34,12 @@
 #define LEN_PRINT     256
 #define SH_YEAR_MIN   1
 #define SH_YEAR_MAX   1500
+/* Each arithmetic lunar cycle includes 11 leap days. Stop before the
+ * first year whose month lengths may come from Iranian observations. */
+#define LH_CYCLE_YEARS 30
+#define LH_CYCLE_DAYS (354 * LH_CYCLE_YEARS + 11)
+#define LH_FIRST_OBSERVED 1421
+#define LH_FULL_CYCLES ((LH_FIRST_OBSERVED - 1) / LH_CYCLE_YEARS)
 #define LH_YEAR_MIN   1
 #define LH_YEAR_MAX   1500
 #define GC_YEAR_MIN   1
@@ -54,6 +60,13 @@ extern char dformat[LEN_FORMAT + 1];
 
 extern char country_crescent[LEN_COUNTRY + 1];
 
+struct event_catalog
+{
+    bool loaded;
+    char *data;
+    char *months[12];
+};
+
 struct locale
 {
     char country[LEN_COUNTRY + 1];
@@ -64,6 +77,7 @@ struct locale
     bool json;
     bool no_color;
     bool events;
+    struct event_catalog *catalogs;
 };
 
 struct date
@@ -189,7 +203,7 @@ lunar_hijri_crescent (int year, struct crescent *lhc);
 /* The functions in event.c */
 typedef void (*event_handler) (const char *text, void *context);
 void
-visit_events (struct locale l, struct date d, const char *calendar,
+visit_events (struct locale l, struct date d, int calendar,
               event_handler handler, void *context);
 
 #endif /* LAHZEH_H */

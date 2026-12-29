@@ -14,7 +14,9 @@ char country_crescent[LEN_COUNTRY + 1];
 int
 main (int argc, char *argv[])
 {
+    struct event_catalog catalogs[3] = { 0 };
     struct locale l = {
+        .catalogs = catalogs,
         .country = "IR", .language = "fa", .charset = "UTF-8",
         .timezone = "Asia/Tehran", .digits = DIGITS_AUTO
     };
@@ -50,5 +52,8 @@ main (int argc, char *argv[])
         fprintf (stderr, "Could not read the local date and time.\n");
         return EXIT_FAILURE;
     }
-    return command_line_options (argc, argv, l, d, t);
+    int status = command_line_options (argc, argv, l, d, t);
+    for (int i = 0; i < 3; i++)
+        free (catalogs[i].data);
+    return status;
 }

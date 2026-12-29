@@ -79,7 +79,9 @@ solar_query (const char *option, int argc, char *argv[], int *index,
     bool month = strcmp (option, "--month") == 0;
     bool year = strcmp (option, "--year") == 0;
     bool week = strcmp (option, "--week") == 0;
-    bool has_value = *index + 1 < argc && argv[*index + 1][0] != '-';
+    const char *next = *index + 1 < argc ? argv[*index + 1] : NULL;
+    bool has_value = next && (next[0] != '-' || (next[1] >= '0' && next[1] <= '9')
+                              || (unsigned char) next[1] >= 128);
     if (has_value || !(month || year || week))
     {
         int fields = month ? 2 : year ? 1 : 3;

@@ -16,6 +16,7 @@ date_from_days (int days, struct date *d, int weekday_offset, int common_year,
     d->week = ((days % 7 + weekday_offset) % 7 + 7) % 7;
     d->year = 1;
     d->month = 1;
+    d->day = 1;
 
     if (days <= 0)
     {
@@ -24,10 +25,20 @@ date_from_days (int days, struct date *d, int weekday_offset, int common_year,
     }
 
     /* A year has at most 366 days, so this skips only complete years. */
-    if (is_leap == solar_hijri_leap)
+    if (common_year == 365)
     {
         d->year += (days - 1) / 366;
-        days -= solar_days_before_year (d->year);
+        int days_before = is_leap == solar_hijri_leap
+                ? solar_days_before_year (d->year) : gregorian_days (*d) - 1;
+        days -= days_before;
+    }
+    else
+    {
+        int cycles = (days - 1) / LH_CYCLE_DAYS;
+        if (cycles > LH_FULL_CYCLES)
+            cycles = LH_FULL_CYCLES;
+        days -= cycles * LH_CYCLE_DAYS;
+        d->year += cycles * LH_CYCLE_YEARS;
     }
 
     int length = common_year + is_leap (d->year);

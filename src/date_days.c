@@ -58,7 +58,11 @@ int
 lunar_hijri_days (struct date d)
 {
     int days = d.day + days_before_month (d, lunar_hijri_month_length);
-    for (int year = 1; year < d.year; year++)
+    int cycles = (d.year - 1) / LH_CYCLE_YEARS;
+    if (cycles > LH_FULL_CYCLES)
+        cycles = LH_FULL_CYCLES;
+    days += cycles * LH_CYCLE_DAYS;
+    for (int year = 1 + cycles * LH_CYCLE_YEARS; year < d.year; year++)
     {
         days += 354 + lunar_hijri_leap (year);
     }

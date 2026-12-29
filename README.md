@@ -6,15 +6,15 @@ Lahzeh is a Linux command-line calendar for Solar Hijri, Lunar Hijri, and Gregor
 
 ## Portable Linux AppImage (x86_64)
 
-Download the AppImage and its SHA-256 checksum from [GitHub Releases](https://github.com/hsabzehmeidani/lahzeh/releases/tag/v1.5.0). In the download directory, run:
+Download the AppImage and its SHA-256 checksum from [GitHub Releases](https://github.com/hsabzehmeidani/lahzeh/releases/tag/v1.6.0). In the download directory, run:
 
 ```bash
-sha256sum -c Lahzeh-1.5.0-x86_64.AppImage.sha256
-chmod +x Lahzeh-1.5.0-x86_64.AppImage
-./Lahzeh-1.5.0-x86_64.AppImage -d -t -e
+sha256sum -c Lahzeh-1.6.0-x86_64.AppImage.sha256
+chmod +x Lahzeh-1.6.0-x86_64.AppImage
+./Lahzeh-1.6.0-x86_64.AppImage -d -t -e
 ```
 
-The launcher uses Bash and system time-zone data. If FUSE is unavailable, run `./Lahzeh-1.5.0-x86_64.AppImage --appimage-extract-and-run -d -t -e`.
+The launcher uses Bash and system time-zone data. If FUSE is unavailable, run `./Lahzeh-1.6.0-x86_64.AppImage --appimage-extract-and-run -d -t -e`.
 
 ## Build from source on Linux
 
@@ -79,9 +79,9 @@ Date inputs accept English, Persian and Arabic-Indic digits. Use `--digits fa` o
 
 `--json` alone returns today's date. Each date or time request emits one JSON object per line. Dates contain numeric `year`, `month` and `day` fields under `SH`, `LH` and `GC`, plus `weekday` (Sunday 0 through Saturday 6). With `-e`, `events` contains the matching texts. Time records contain `time` and the UTC `offset`. Text formatting options only affect human-readable dates.
 
-### Solar Hijri tools (1.6.0 development builds)
+### Solar Hijri tools
 
-Run these examples from the development checkout after building with `make`.
+Run these examples from the project directory after building with `make`.
 
 | Command | Result |
 | --- | --- |

@@ -53,13 +53,16 @@ main (void)
     for (size_t i = 0; i < sizeof countries / sizeof countries[0]; i++)
     {
         strcpy (country_crescent, countries[i]);
+        int cumulative_days = 0;
         for (int year = 1; year <= LH_YEAR_MAX; year++)
         {
             for (int month = 1; month <= 12; month++)
             {
                 struct date last_day = { year, month, lunar_hijri_month_length (year, month), 0 };
                 struct date lunar;
-                lunar_hijri_date (lunar_hijri_days (last_day), &lunar);
+                cumulative_days += last_day.day;
+                assert (lunar_hijri_days (last_day) == cumulative_days);
+                lunar_hijri_date (cumulative_days, &lunar);
                 same_date (lunar, last_day);
             }
         }

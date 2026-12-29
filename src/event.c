@@ -26,62 +26,76 @@ visit_line (char *line, const char *opening, const char *closing,
     }
 }
 
+/* One catalog per calendar and CLI invocation. Month slices borrow data. */
+static void
+load_catalog (struct event_catalog *catalog, const char *country, int calendar)
+{
+    catalog->loaded = true;
+    char file[LEN_FILE];
+    snprintf (file, sizeof file, "%s/res/events/%s/%s.xml", path, country, calendars[calendar]);
+    FILE *stream = fopen (file, "r");
+    if (!stream)
+        return;
+
+    size_t capacity = 0;
+    ssize_t length = getdelim (&catalog->data, &capacity, '\0', stream);
+    fclose (stream);
+    if (length <= 0)
+        return;
+
+    char *ends[12] = { 0 };
+    for (int month = 1; month <= 12; month++)
+    {
+        char opening[16], closing[16];
+        snprintf (opening, sizeof opening, "<M%d>", month);
+        snprintf (closing, sizeof closing, "</M%d>", month);
+        char *start = strstr (catalog->data, opening);
+        if (!start)
+            continue;
+        ends[month - 1] = strstr (start, closing);
+        if (ends[month - 1])
+            catalog->months[month - 1] = start + strlen (opening);
+    }
+    for (int i = 0; i < 12; i++)
+    {
+        if (ends[i])
+            *ends[i] = '\0';
+    }
+}
+
 void
-visit_events (struct locale l, struct date d, const char *calendar,
+visit_events (struct locale l, struct date d, int calendar,
               event_handler handler, void *context)
 {
     if (d.month < 1 || d.month > 12 || d.day < 1 || d.day > 31)
-    {
         return;
-    }
 
-    char month_open[16], month_close[16], day_open[16], day_close[16];
-    snprintf (month_open, sizeof month_open, "<M%d>", d.month);
-    snprintf (month_close, sizeof month_close, "</M%d>", d.month);
+    struct event_catalog *catalog = &l.catalogs[calendar];
+    if (!catalog->loaded)
+        load_catalog (catalog, l.country, calendar);
+    char *line = catalog->months[d.month - 1];
+    if (!line)
+        return;
+
+    char day_open[16], day_close[16];
     snprintf (day_open, sizeof day_open, "<D%d>", d.day);
     snprintf (day_close, sizeof day_close, "</D%d>", d.day);
+    int last_day = calendar == 1 ? lunar_hijri_month_length (d.year, d.month) : 0;
+    bool last_friday = calendar == 1 && d.month == 9 && d.week == 5 && d.day + 7 > last_day;
 
-    char file[LEN_FILE];
-    snprintf (file, sizeof file, "%s/res/events/%s/%s.xml", path, l.country, calendar);
-    FILE *stream = fopen (file, "r");
-    if (stream == NULL)
+    while (*line)
     {
-        return;
+        char *next = strchr (line, '\n');
+        if (next)
+            *next = '\0';
+        if (d.day == last_day)
+            visit_line (line, "<D_last>", "</D_last>", handler, context);
+        if (last_friday)
+            visit_line (line, "<D_J>", "</D_J>", handler, context);
+        visit_line (line, day_open, day_close, handler, context);
+        if (!next)
+            break;
+        *next = '\n';
+        line = next + 1;
     }
-
-    char *line = NULL;
-    size_t capacity = 0;
-    bool in_month = false;
-    bool lunar = strcmp (calendar, "LH") == 0;
-    int last_day = lunar ? lunar_hijri_month_length (d.year, d.month) : 0;
-    bool last_friday_of_ramadan = lunar && d.month == 9 && d.week == 5
-            && d.day + 7 > last_day;
-
-    /* Each event in the bundled data occupies a single XML line. */
-    while (getline (&line, &capacity, stream) >= 0)
-    {
-        if (strstr (line, month_open) != NULL)
-        {
-            in_month = true;
-        }
-        if (in_month)
-        {
-            if (d.day == last_day)
-            {
-                visit_line (line, "<D_last>", "</D_last>", handler, context);
-            }
-            if (last_friday_of_ramadan)
-            {
-                visit_line (line, "<D_J>", "</D_J>", handler, context);
-            }
-            visit_line (line, day_open, day_close, handler, context);
-            if (strstr (line, month_close) != NULL)
-            {
-                break;
-            }
-        }
-    }
-
-    free (line);
-    fclose (stream);
 }

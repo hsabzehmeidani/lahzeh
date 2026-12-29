@@ -125,15 +125,26 @@ assert date(**tomorrow["GC"]) == today_gc + timedelta(days=1)
 solar = today["SH"]
 assert age["age"] == solar["year"] - 1370 - ((solar["month"], solar["day"]) < (5, 12))
 assert 1 <= week["week"] <= 54
-current, *upcoming = query("-d", "--holidays")
+current, *upcoming = query("-d", "--holidays", "--holidays")
 assert upcoming
 for record in upcoming:
     assert 0 <= (date(**record["GC"]) - date(**current["GC"])).days < 365
     assert any("تعطیل" in text for text in record["events"])
 assert query("--country", "US", "--holidays") == []
+# Check that holiday lookups use the same complete event list as daily queries.
+start = date(**current["GC"])
+args = ["-e"]
+for offset in range(365):
+    day = start + timedelta(days=offset)
+    args.extend(["-gc", str(day.year), str(day.month), str(day.day)])
+expected = [r for r in query(*args) if any("تعطیل" in e for e in r["events"])]
+assert upcoming == expected + expected
 
 for arguments in [
     ("--year", "1501"),
+    ("--json", "--year", "-1"),
+    ("--month", "-۱", "2"),
+    ("--week", "-1", "1", "1"),
     ("--month", "1405"),
     ("--month", "1405", "13"),
     ("--age", "1500", "1", "1"),
@@ -174,6 +185,13 @@ with tempfile.TemporaryDirectory(prefix="lahzeh testing ") as directory:
     (events / "SH.xml").write_text(f"<M1><D1>{text}</D1></M1>", encoding="utf-8")
     result = run("--path", directory, "--json", "-e", *date_args)
     assert json.loads(result.stdout)["events"] == [text]
+    (events / "SH.xml").write_text(
+        "<M2><D1>second</D1></M2>\n<M1><D1>first</D1>\n<D1>extra</D1></M1>",
+        encoding="utf-8",
+    )
+    records = query("--path", directory, "-e", "-sh", "1405", "1", "1",
+                    "-sh", "1405", "2", "1", "-sh", "1405", "1", "1")
+    assert [r["events"] for r in records] == [["first", "extra"], ["second"], ["first", "extra"]]
     config.write_text("language = " + "x" * 10000, encoding="utf-8")
     assert run("-c", config, "-d").returncode != 0
 

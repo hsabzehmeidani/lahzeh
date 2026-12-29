@@ -78,9 +78,9 @@ print_dates (struct locale l, struct date dates[], int highlighted)
         if (l.json)
             printf (",\"events\":[");
         void *context = l.json ? &first : NULL;
-        visit_events (l, dates[1], "LH", print_event, context);
-        visit_events (l, dates[0], "SH", print_event, context);
-        visit_events (l, dates[2], "GC", print_event, context);
+        visit_events (l, dates[1], 1, print_event, context);
+        visit_events (l, dates[0], 0, print_event, context);
+        visit_events (l, dates[2], 2, print_event, context);
         if (l.json)
             putchar (']');
     }
@@ -190,7 +190,7 @@ print_holidays (struct locale l, struct date today)
         convert_dates (day, 2, dates);
         bool holiday = false;
         for (int i = 0; i < 3 && !holiday; i++)
-            visit_events (l, dates[i], calendars[i], check_holiday, &holiday);
+            visit_events (l, dates[i], i, check_holiday, &holiday);
         if (holiday)
             print_dates (l, dates, -1);
     }

@@ -1,5 +1,9 @@
 # News
 
+## Lahzeh 1.6.0
+
+Display Solar Hijri month and year grids, calculate ages and date differences, and list upcoming holidays. See the [command examples](README.md#solar-hijri-tools).
+
 ## Lahzeh 1.5.0
 
 Lahzeh now accepts Persian and Arabic-Indic digits and can emit JSON Lines. This release updates the Iranian lunar calendar and month-end observances. See the [release notes](CHANGELOG.md#150-2026-12-29).
