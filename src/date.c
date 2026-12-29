@@ -75,6 +75,22 @@ date_convert (const char *c1,
         d->week = 5;
     }
 }
+const char *const calendars[] = { "SH", "LH", "GC" };
+
+void
+convert_dates (struct date input, int source, struct date dates[3])
+{
+    for (int i = 0; i < 3; i++)
+    {
+        dates[i] = input;
+        if (i != source)
+        {
+            date_convert (calendars[source], calendars[i], &dates[i]);
+        }
+    }
+    dates[source].week = dates[(source + 1) % 3].week;
+}
+
 /* A signed 32-bit integer requires at most 11 characters, plus the NUL.
  * The localized digits each occupy two bytes in UTF-8. */
 static void
@@ -252,6 +268,10 @@ format_date (struct locale l, struct date d, const char *c, const char *f,
     bool local_digits = (strcmp (l.language, "fa") == 0 && strcmp (c, "SH") == 0)
             || (strcmp (l.language, "ar") == 0 && strcmp (c, "LH") == 0);
 
+    if (l.digits != DIGITS_AUTO)
+    {
+        local_digits = l.digits == DIGITS_FA;
+    }
     format_number (YYYY, 4, d.year, local_digits);
     format_number (YY, 2, d.year % 100, local_digits);
     format_number (MM, 2, d.month, local_digits);

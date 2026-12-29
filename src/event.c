@@ -8,24 +8,27 @@
 #include "lahzeh.h"
 
 static void
-print_event (const char *line, const char *opening, const char *closing)
+visit_line (char *line, const char *opening, const char *closing,
+            event_handler handler, void *context)
 {
-    const char *start = strstr (line, opening);
+    char *start = strstr (line, opening);
     if (start == NULL)
     {
         return;
     }
     start += strlen (opening);
-    const char *end = strstr (start, closing);
+    char *end = strstr (start, closing);
     if (end != NULL)
     {
-        fwrite (start, 1, (size_t) (end - start), stdout);
-        putchar ('\n');
+        *end = '\0';
+        handler (start, context);
+        *end = '<';
     }
 }
 
 void
-event (struct locale l, struct date d, const char *calendar)
+visit_events (struct locale l, struct date d, const char *calendar,
+              event_handler handler, void *context)
 {
     if (d.month < 1 || d.month > 12 || d.day < 1 || d.day > 31)
     {
@@ -64,9 +67,9 @@ event (struct locale l, struct date d, const char *calendar)
         {
             if (last_friday_of_ramadan)
             {
-                print_event (line, "<D_J>", "</D_J>");
+                visit_line (line, "<D_J>", "</D_J>", handler, context);
             }
-            print_event (line, day_open, day_close);
+            visit_line (line, day_open, day_close, handler, context);
             if (strstr (line, month_close) != NULL)
             {
                 break;

@@ -53,6 +53,26 @@ main (void)
         }
     }
 
+    /* Iranian month starts and the transition back to arithmetic dates. */
+    strcpy (country_crescent, "IR");
+    const struct date starts[] = {
+        { 2022, 7, 30, 0 }, { 2023, 7, 19, 0 }, { 2024, 7, 7, 0 },
+        { 2025, 6, 27, 0 }, { 2026, 6, 16, 0 }, { 2027, 6, 6, 0 }
+    };
+    for (size_t i = 0; i < sizeof starts / sizeof starts[0]; i++)
+    {
+        struct date lunar = starts[i];
+        date_convert ("GC", "LH", &lunar);
+        same_date (lunar, (struct date) { 1444 + (int) i, 1, 1, 0 });
+    }
+    struct date eid = { 2022, 5, 3, 0 };
+    date_convert ("GC", "LH", &eid);
+    same_date (eid, (struct date) { 1443, 10, 1, 0 });
+    strcpy (country_crescent, "US");
+    struct date arithmetic = { 2026, 3, 21, 0 };
+    date_convert ("GC", "LH", &arithmetic);
+    same_date (arithmetic, (struct date) { 1447, 10, 2, 0 });
+
     struct date leap_day = { 2025, 3, 20, 0 };
     date_convert ("GC", "SH", &leap_day);
     same_date (leap_day, (struct date) { 1403, 12, 30, 0 });

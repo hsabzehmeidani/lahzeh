@@ -12,11 +12,35 @@
 
 static void option_help (void);
 
-static const char *const calendars[] = { "SH", "LH", "GC" };
-
 static bool
 parse_number (const char *input, int *number)
 {
+    /* Normalize Persian and Arabic-Indic digits before checked conversion. */
+    char normalized[LEN_DIGITS];
+    if (input[strspn (input, "0123456789")] != '\0')
+    {
+        size_t length = 0;
+        const unsigned char *cursor = (const unsigned char *) input;
+        while (*cursor)
+        {
+            if (length == sizeof normalized - 1)
+                return false;
+            if (cursor[0] == 0xdb && cursor[1] >= 0xb0 && cursor[1] <= 0xb9)
+            {
+                normalized[length++] = '0' + cursor[1] - 0xb0;
+                cursor += 2;
+            }
+            else if (cursor[0] == 0xd9 && cursor[1] >= 0xa0 && cursor[1] <= 0xa9)
+            {
+                normalized[length++] = '0' + cursor[1] - 0xa0;
+                cursor += 2;
+            }
+            else
+                normalized[length++] = *cursor++;
+        }
+        normalized[length] = '\0';
+        input = normalized;
+    }
     char *end;
     errno = 0;
     long parsed = strtol (input, &end, 10);
@@ -27,51 +51,6 @@ parse_number (const char *input, int *number)
     }
     *number = (int) parsed;
     return true;
-}
-
-static void
-print_dates (struct locale l, struct date dates[], int highlighted)
-{
-    printf (SET"[");
-    for (int i = 0; i < 3; i++)
-    {
-        char formatted[LEN_PRINT];
-        format_date (l, dates[i], calendars[i], dformat, formatted);
-        if (i > 0)
-        {
-            printf (" |");
-        }
-        if (i == highlighted)
-        {
-            printf ("> "CLR"%s"RST SET" <", formatted);
-        }
-        else
-        {
-            printf (" %s", formatted);
-        }
-    }
-    printf (" ]\n"RST);
-
-    if (date_event)
-    {
-        event (l, dates[1], "LH");
-        event (l, dates[0], "SH");
-        event (l, dates[2], "GC");
-    }
-}
-
-static void
-convert_dates (struct date input, int source, struct date dates[])
-{
-    for (int i = 0; i < 3; i++)
-    {
-        dates[i] = input;
-        if (i != source)
-        {
-            date_convert (calendars[source], calendars[i], &dates[i]);
-        }
-    }
-    dates[source].week = dates[(source + 1) % 3].week;
 }
 
 int
@@ -89,29 +68,35 @@ command_line_options (int argc, char *argv[], struct locale l,
                 APP_NAME, APP_NAME);
     }
 
+    bool displayed = false;
     for (int i = 1; i < argc; i++)
     {
         const char *option = argv[i];
         if (strcmp (option, "-t") == 0 || strcmp (option, "--time") == 0)
         {
-            printf (SET"[ %02i:%02i:%02i  %s ]\n"RST,
-                    t.hour, t.minute, t.second, t.timezone);
+            print_time (l, t);
+            displayed = true;
         }
         else if (strcmp (option, "-d") == 0 || strcmp (option, "--date") == 0)
         {
             struct date dates[3];
             convert_dates (d, 2, dates);
             print_dates (l, dates, -1);
+            displayed = true;
+        }
+        else if (strcmp (option, "--json") == 0)
+        {
+            continue;
         }
         else if (strcmp (option, "-v") == 0 || strcmp (option, "--version") == 0)
         {
             printf ("%s %s\n", APP_NAME, APP_VERSION);
-            break;
+            return EXIT_SUCCESS;
         }
         else if (strcmp (option, "-h") == 0 || strcmp (option, "--help") == 0)
         {
             option_help ();
-            break;
+            return EXIT_SUCCESS;
         }
         else if (config_option (option) != NULL)
         {
@@ -144,8 +129,15 @@ command_line_options (int argc, char *argv[], struct locale l,
             struct date dates[3];
             convert_dates (input, source, dates);
             print_dates (l, dates, source);
+            displayed = true;
             i += 3;
         }
+    }
+    if (l.json && !displayed)
+    {
+        struct date dates[3];
+        convert_dates (d, 2, dates);
+        print_dates (l, dates, -1);
     }
     return EXIT_SUCCESS;
 }
@@ -189,6 +181,8 @@ option_help (void)
     printf ("                          -gc 2026 03 20\n");
     printf ("\n");
 
+    printf ("  --json              one JSON object per date or time (default: today)\n");
+    printf ("  --digits MODE       date digits: auto, fa or en\n\n");
     printf ("Configuration:\n");
     printf ("  -c,  --config FILE  specify config file\n");
     printf ("                          /path_to/%s/res/config-startup-file\n", APP_NAME);

@@ -2,6 +2,7 @@
 # Set path if you run the binary directly from another working directory.
 # path   = /path/to/lahzeh
 dformat  = WWWW DD MMMM YYYY
+digits   = auto
 country  = IR
 language = fa
 charset  = UTF-8

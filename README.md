@@ -67,6 +67,18 @@ The default installation prefix is `/usr/local`. Packagers can set `DESTDIR` to 
 
 Use `-sh`, `-lh`, or `-gc` with three integers in year, month, day order. The Gregorian example above shows `1404-12-29` in the Solar Hijri calendar. Invalid dates produce an error and a nonzero exit status. Add `-e` to include events with a date display or conversion.
 
+### Digits and JSON output (1.5.0 development builds)
+
+Date inputs accept English, Persian and Arabic-Indic digits. Use `--digits fa` or `--digits en` for all three displayed dates. The default `auto` follows the language and calendar. The settings file also accepts `digits`.
+
+```bash
+./AppRun --digits fa --dformat YYYY-MM-DD -gc 2026 03 21
+./AppRun --json -e -sh ۱۴۰۵ ۰۱ ۰۱
+./AppRun --json -d -t
+```
+
+`--json` alone returns today's date. Each date or time request emits one JSON object per line. Dates contain numeric `year`, `month` and `day` fields under `SH`, `LH` and `GC`, plus `weekday` (Sunday 0 through Saturday 6). With `-e`, `events` contains the matching texts. Time records contain `time` and the UTC `offset`. Text formatting options only affect human-readable dates.
+
 ## Configuration
 
 | Setting | Default |
@@ -85,8 +97,10 @@ Pass a settings file with `--config FILE`. See the [sample settings file](res/co
 
 - Solar Hijri and Lunar Hijri conversion inputs accept years 1–1500. Gregorian inputs accept years 1–2100. A converted date can fall outside those input ranges.
 - The Solar Hijri calculation uses the project's leap-year table.
-- For Iran, Lahzeh uses the bundled crescent-based Lunar Hijri month lengths for years 1421–1443 AH and calculates other years arithmetically. Dates outside that table can differ from Iranian crescent observations and official calendars. Other country settings use arithmetic Lunar Hijri dates throughout.
+- For Iran, Lahzeh uses the bundled crescent-based Lunar Hijri month lengths for years 1421–1448 AH and calculates other years arithmetically. Dates outside that table can differ from Iranian crescent observations and official calendars. Other country settings use arithmetic Lunar Hijri dates throughout.
 - Dates before the Solar Hijri or Lunar Hijri epoch use a negative day offset from the first day of that calendar.
+
+The 1443–1448 AH update uses [Persian Calendar month lengths](https://github.com/persian-calendar/calendar/blob/122cc15fdfe7f28b56c83f05faab577b8f257cf4/src/commonMain/kotlin/io/github/persiancalendar/calendar/islamic/IranianIslamicDateConverter.kt). Month starts were cross-checked against [Qamari](https://github.com/roozbehp/qamari/blob/main/consolidated.txt) where available through Shawwal 1447. The [official 1405 calendar](https://www.avazehgostar.com/file/pdf/calendar_1405#page=3) lists Eid al-Fitr on Nowruz and Zoroaster’s birthday on Farvardin 6. Future lunar dates are projections.
 
 ## Development
 

@@ -1,0 +1,16 @@
+name: Calendar and CLI tests
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: make test
+      - name: Check memory safety and undefined behavior
+        run: |
+          make test BUILD_DIR=bin/sanitize CC=clang \
+            CFLAGS="-O1 -g -Wall -Wextra -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all"

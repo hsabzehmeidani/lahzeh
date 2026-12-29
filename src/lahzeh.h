@@ -17,7 +17,7 @@
 #include <libintl.h>
 
 #define APP_NAME    "lahzeh"
-#define APP_VERSION "1.4.0"
+#define APP_VERSION "1.5.0-dev"
 
 #define _(string) gettext(string)
 
@@ -60,6 +60,8 @@ struct locale
     char language[LEN_LANGUAGE + 1];
     char charset[LEN_CHARSET + 1];
     char timezone[LEN_TIMEZONE + 1];
+    enum { DIGITS_AUTO, DIGITS_FA, DIGITS_EN } digits;
+    bool json;
 };
 
 struct date
@@ -96,7 +98,10 @@ config_option (const char *option);
 bool
 config_set (int argc, char *argv[], struct locale *l);
 
-/* The functions in date.c */
+/* Calendar order for conversions and display: SH, LH, GC. */
+extern const char *const calendars[3];
+void
+convert_dates (struct date input, int source, struct date dates[3]);
 void
 date_convert (const char *c1,
               const char *c2,
@@ -108,6 +113,11 @@ format_date (struct locale l, struct date d, const char *c, const char *f,
 /* The functions in time.c */
 bool
 current_datetime (struct date *d, struct time *t);
+
+void
+print_dates (struct locale l, struct date dates[], int highlighted);
+void
+print_time (struct locale l, struct time t);
 
 /* The functions in option.c */
 int
@@ -163,7 +173,9 @@ bool
 lunar_hijri_crescent (int year, struct crescent *lhc);
 
 /* The functions in event.c */
+typedef void (*event_handler) (const char *text, void *context);
 void
-event (struct locale l, struct date d, const char *c);
+visit_events (struct locale l, struct date d, const char *calendar,
+              event_handler handler, void *context);
 
 #endif /* LAHZEH_H */

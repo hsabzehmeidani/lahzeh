@@ -2,6 +2,14 @@
 
 Release dates use the Gregorian calendar in YYYY-MM-DD format. This project follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+- Accept Persian and Arabic-Indic date inputs and select displayed date digits with `--digits`.
+- Add JSON Lines output for dates, events and times with `--json`.
+- Correct Shawwal 1443 in Iran and extend the month table through 1448 AH.
+- Add Zoroaster’s birthday on Farvardin 6.
+- Run regression tests and sanitizers on pushes and pull requests.
+
 ## 1.4.0 (2026-12-29)
 
 ### Added
