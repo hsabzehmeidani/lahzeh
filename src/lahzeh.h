@@ -17,7 +17,7 @@
 #include <libintl.h>
 
 #define APP_NAME    "lahzeh"
-#define APP_VERSION "1.3.1"
+#define APP_VERSION "1.4.0"
 
 #define _(string) gettext(string)
 

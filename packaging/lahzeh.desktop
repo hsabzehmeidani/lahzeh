@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lahzeh
+Comment=Show today's date, time and Iranian calendar events
+Exec=lahzeh -d -t -e
+Icon=lahzeh
+Terminal=true
+Categories=Office;Calendar;

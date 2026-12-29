@@ -2,10 +2,11 @@
 
 Release dates use the Gregorian calendar in YYYY-MM-DD format. This project follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 1.4.0 (2026-12-29)
 
 ### Added
 
+- Published a portable Linux x86_64 AppImage with bundled events and translations.
 - Added a root Makefile and calendar regression tests.
 - Added a standalone installation target that includes the launcher, event files, translations, and sample configuration.
 

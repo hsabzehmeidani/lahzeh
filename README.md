@@ -4,7 +4,19 @@ Lahzeh is a Linux command-line calendar for Solar Hijri, Lunar Hijri, and Gregor
 
 ![Terminal demonstration of Lahzeh displaying dates, converting calendars, and listing events](lahzeh.gif)
 
-## Quick start on Linux
+## Portable Linux AppImage (x86_64)
+
+Download the AppImage and its SHA-256 checksum from [GitHub Releases](https://github.com/hsabzehmeidani/lahzeh/releases/tag/v1.4.0). In the download directory, run:
+
+```bash
+sha256sum -c Lahzeh-1.4.0-x86_64.AppImage.sha256
+chmod +x Lahzeh-1.4.0-x86_64.AppImage
+./Lahzeh-1.4.0-x86_64.AppImage -d -t -e
+```
+
+The launcher uses Bash and system time-zone data. If FUSE is unavailable, run `./Lahzeh-1.4.0-x86_64.AppImage --appimage-extract-and-run -d -t -e`.
+
+## Build from source on Linux
 
 You need Bash, GNU Make, a C compiler and development headers, and time-zone data. On Debian, Ubuntu, and Linux Mint, install them with Git to fetch the source.
 
