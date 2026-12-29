@@ -2,6 +2,11 @@
 
 Release dates use the Gregorian calendar in YYYY-MM-DD format. This project follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+- Build the calendar core as static and shared C libraries with a public API for conversions and month lengths.
+- Select the Iranian or arithmetic lunar calendar per call and share the conversion code with the CLI.
+
 ## 1.6.0 (2026-12-29)
 
 - Add Solar Hijri month and year grids, Saturday-based week numbers, age and day differences.

@@ -7,89 +7,7 @@
 
 #include "lahzeh.h"
 
-/*****************************************************************************/
-/**
- * Convert Date
- *
- * @since 1.0.0
- */
-void
-date_convert (const char *c1,
-              const char *c2,
-              struct date *d)
-{
-    struct date diff_gc_sh =
-    { 622, 3, 22, 5 };
-    struct date diff_gc_lh =
-    { 622, 7, 19, 5 };
-    struct date diff_sh_lh =
-    { 1, 4, 27, 5 };
-
-    /* Gregorian -> Solar */
-    if (strcmp (c1, "GC") == 0 && strcmp (c2, "SH") == 0)
-    {
-        solar_hijri_date (gregorian_days (*d)
-                          - gregorian_days (diff_gc_sh) + 1, d);
-    }
-
-    /* Solar -> Gregorian */
-    else if (strcmp (c1, "SH") == 0 && strcmp (c2, "GC") == 0)
-    {
-        gregorian_date (solar_hijri_days (*d)
-                                  + gregorian_days (diff_gc_sh) - 1, d);
-    }
-
-    /* Gregorian -> Lunar */
-    else if (strcmp (c1, "GC") == 0 && strcmp (c2, "LH") == 0)
-    {
-        lunar_hijri_date (gregorian_days (*d)
-                          - gregorian_days (diff_gc_lh) + 1, d);
-    }
-
-    /* Lunar -> Gregorian */
-    else if (strcmp (c1, "LH") == 0 && strcmp (c2, "GC") == 0)
-    {
-        gregorian_date (lunar_hijri_days (*d)
-                                  + gregorian_days (diff_gc_lh) - 1, d);
-    }
-
-    /* Solar -> Lunar */
-    else if (strcmp (c1, "SH") == 0 && strcmp (c2, "LH") == 0)
-    {
-        lunar_hijri_date (solar_hijri_days (*d)
-                          - solar_hijri_days (diff_sh_lh) + 1, d);
-    }
-
-    /* Lunar -> Solar */
-    else if (strcmp (c1, "LH") == 0 && strcmp (c2, "SH") == 0)
-    {
-        solar_hijri_date (lunar_hijri_days (*d)
-                          + solar_hijri_days (diff_sh_lh) - 1, d);
-    }
-
-    else
-    {
-        d->year = 1;
-        d->month = 1;
-        d->day = 1;
-        d->week = 5;
-    }
-}
 const char *const calendars[] = { "SH", "LH", "GC" };
-
-void
-convert_dates (struct date input, int source, struct date dates[3])
-{
-    for (int i = 0; i < 3; i++)
-    {
-        dates[i] = input;
-        if (i != source)
-        {
-            date_convert (calendars[source], calendars[i], &dates[i]);
-        }
-    }
-    dates[source].week = dates[(source + 1) % 3].week;
-}
 
 /* A signed 32-bit integer requires at most 11 characters, plus the NUL.
  * The localized digits each occupy two bytes in UTF-8. */
@@ -123,7 +41,7 @@ format_number (char output[LEN_DIGITS], int width, int number, bool localized)
  * @since 1.0.0
  */
 void
-format_date (struct locale l, struct date d, const char *c, const char *f,
+format_date (struct locale l, struct lahzeh_date d, const char *c, const char *f,
              char output[LEN_PRINT])
 {
     struct mwname mw;

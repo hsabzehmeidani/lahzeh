@@ -9,7 +9,6 @@
 
 char path[LEN_PATH] = ".";
 char dformat[LEN_FORMAT + 1] = "WWWW DD MMMM YYYY";
-char country_crescent[LEN_COUNTRY + 1];
 
 int
 main (int argc, char *argv[])
@@ -24,7 +23,7 @@ main (int argc, char *argv[])
     {
         return EXIT_FAILURE;
     }
-    strcpy (country_crescent, l.country);
+    l.lunar_mode = strcmp (l.country, "IR") == 0 ? LAHZEH_IRAN : LAHZEH_ARITHMETIC;
 
     char language[LEN_LOCALE + 1];
     snprintf (language, sizeof language, "%s_%s.%s", l.language, l.country, l.charset);
@@ -45,7 +44,7 @@ main (int argc, char *argv[])
     bind_textdomain_codeset (APP_NAME, "UTF-8");
     textdomain (APP_NAME);
 
-    struct date d;
+    struct lahzeh_date d;
     struct time t;
     if (!current_datetime (&d, &t))
     {

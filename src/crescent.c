@@ -5,7 +5,8 @@
  * @license GNU General Public License (GPLv3+)
  */
 
-#include "lahzeh.h"
+#include "calendar.h"
+#include <string.h>
 
 /*****************************************************************************/
 /**

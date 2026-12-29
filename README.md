@@ -119,6 +119,30 @@ Pass a settings file with `--config FILE`. See the [sample settings file](res/co
 
 The Iranian lunar table was checked against [Persian Calendar month lengths](https://github.com/persian-calendar/calendar/blob/122cc15fdfe7f28b56c83f05faab577b8f257cf4/src/commonMain/kotlin/io/github/persiancalendar/calendar/islamic/IranianIslamicDateConverter.kt). Month starts were cross-checked against [Qamari](https://github.com/roozbehp/qamari/blob/575d275ef169c0a18012506d473ba1008a1c10d0/consolidated.txt) where available through Shawwal 1447. The regression suite checks holiday dates against the official calendars for [1404](https://kargozin.com/wp-content/uploads/2025/03/Calendar-1404.pdf) and [1405](https://www.avazehgostar.com/file/pdf/calendar_1405). Future lunar dates are projections.
 
+## Using liblahzeh (1.7.0 development branch)
+
+Run `make lib` to build `bin/liblahzeh.a` and `bin/liblahzeh.so.1` with its linker symlink. Install the libraries and [public C header](src/liblahzeh.h) with `make install-lib PREFIX="$HOME/.local"`. The CLI and AppImage link the calendar core statically.
+
+Save this example as `example.c` and run `cc -Isrc example.c bin/liblahzeh.a -o example` from the project root.
+
+```c
+#include <liblahzeh.h>
+#include <stdio.h>
+
+int main(void)
+{
+    struct lahzeh_date input = { 1405, 1, 1, 0 };
+    struct lahzeh_date dates[LAHZEH_CALENDAR_COUNT];
+    if (!lahzeh_convert(LAHZEH_SOLAR, LAHZEH_IRAN, input, dates))
+        return 1;
+    struct lahzeh_date g = dates[LAHZEH_GREGORIAN];
+    printf("%04d-%02d-%02d\n", g.year, g.month, g.day);
+    return 0;
+}
+```
+
+The result is `2026-03-21`. The `week` field is the weekday (Sunday = 0). Use `lahzeh_month_length` to validate a year and month or size a calendar grid. It returns zero for invalid arguments. Each call selects `LAHZEH_IRAN` or `LAHZEH_ARITHMETIC` independently. The library needs no resource directory, clock or locale configuration. See [calendar coverage](#calendar-coverage) for date ranges and epoch behavior.
+
 ## Development
 
 The root Makefile builds the C sources in `src/`. Bundled event and translation data live in `res/`, and regression tests live in `tests/`. Build outputs go under `bin/`.

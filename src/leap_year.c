@@ -5,7 +5,7 @@
  * @license GNU General Public License (GPLv3+)
  */
 
-#include "lahzeh.h"
+#include "calendar.h"
 
 /* Index of the first leap year greater than or equal to year. */
 static size_t
@@ -77,10 +77,10 @@ solar_days_before_year (int year)
  * @since 1.0.0
  */
 bool
-lunar_hijri_leap (int year)
+lunar_hijri_leap (int year, enum lahzeh_lunar_mode mode)
 {
     /* Crescent Lunar Hijri */
-    if (strcmp (country_crescent, "IR") == 0)
+    if (mode == LAHZEH_IRAN)
     {
         struct crescent lhc;
         if (lunar_hijri_crescent (year, &lhc))

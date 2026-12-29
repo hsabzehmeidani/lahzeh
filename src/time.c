@@ -9,7 +9,7 @@
 
 /* Read the clock once so the date and time use the same local instant. */
 bool
-current_datetime (struct date *d, struct time *t)
+current_datetime (struct lahzeh_date *d, struct time *t)
 {
     time_t now = time (NULL);
     struct tm local;

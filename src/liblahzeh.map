@@ -1,0 +1,4 @@
+LAHZEH_1 {
+    global: lahzeh_convert; lahzeh_month_length;
+    local: *;
+};
