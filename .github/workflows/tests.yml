@@ -22,7 +22,7 @@ jobs:
       - name: Install GTK and virtual display dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev xvfb xauth xdotool fonts-noto-core
+          sudo apt-get install -y libgtk-4-dev libfontconfig1-dev xvfb xauth xdotool
       - name: Build and test the installed GTK calendar
         env:
           GDK_BACKEND: x11
@@ -31,6 +31,7 @@ jobs:
           G_DEBUG: fatal-criticals
         run: |
           make install-gui DESTDIR="$RUNNER_TEMP/stage" PREFIX=/usr
+          test -s "$RUNNER_TEMP/stage/usr/lib/lahzeh/res/fonts/Vazirmatn.ttf"
           xvfb-run -a dbus-run-session -- python3 tests/test_gui.py "$RUNNER_TEMP/stage/usr/bin/lahzeh-gtk"
           tar -czf Lahzeh-GTK-x86_64.tar.gz -C "$RUNNER_TEMP/stage/usr/lib" lahzeh
       - uses: actions/upload-artifact@v7

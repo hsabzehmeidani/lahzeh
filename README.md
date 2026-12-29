@@ -121,10 +121,12 @@ The Iranian lunar table was checked against [Persian Calendar month lengths](htt
 
 ## Persian desktop calendar (GTK 4 preview)
 
+The desktop preview bundles [Vazirmatn 33.003](https://github.com/rastikerdar/vazirmatn/releases/tag/v33.003) under the [SIL Open Font License](res/fonts/OFL.txt). It loads the font for this process only.
+
 The optional desktop app shows a Saturday-first Solar Hijri grid and the selected day's Gregorian date, Iranian lunar date and events. Today follows Asia/Tehran. On Ubuntu 24.04 or Linux Mint 22, install the GUI build dependencies and run from the project root.
 
 ```bash
-sudo apt install build-essential pkg-config libgtk-4-dev tzdata fonts-noto-core
+sudo apt install build-essential pkg-config libgtk-4-dev libfontconfig1-dev tzdata
 make gui
 ./bin/lahzeh-gtk
 ```

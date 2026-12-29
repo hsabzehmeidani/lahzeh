@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include <gtk/gtk.h>
+#include <fontconfig/fontconfig.h>
 #include "lahzeh.h"
 
 char path[LEN_PATH];
@@ -64,7 +65,7 @@ show_details (struct calendar_view *view, const struct lahzeh_date dates[3],
     gtk_window_set_title (view->window, title);
     g_free (title);
 
-    g_snprintf (text, sizeof text, "%04d / %02d / %02d", civil.year, civil.month, civil.day);
+    g_snprintf (text, sizeof text, "%04d · %02d · %02d", civil.year, civil.month, civil.day);
     gtk_label_set_text (GTK_LABEL (view->gregorian), text);
     if (lunar.day > 0)
     {
@@ -99,6 +100,7 @@ render (struct calendar_view *view)
         GtkWidget *button = view->days[i];
         input.day = i - offset + 1;
         bool valid = input.day >= 1 && input.day <= length;
+        gtk_widget_set_visible (button, i / 7 <= (offset + length - 1) / 7);
         gtk_widget_set_sensitive (button, valid);
         gtk_widget_set_opacity (button, valid ? 1 : 0);
         if (!valid)
@@ -206,6 +208,8 @@ navigation (struct calendar_view *view)
     GtkWidget *bar = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
     view->previous = gtk_button_new_from_icon_name ("go-previous-symbolic");
     view->next = gtk_button_new_from_icon_name ("go-next-symbolic");
+    gtk_widget_add_css_class (view->previous, "nav");
+    gtk_widget_add_css_class (view->next, "nav");
     gtk_widget_set_tooltip_text (view->previous, "ماه قبل");
     gtk_widget_set_tooltip_text (view->next, "ماه بعد");
     view->heading = gtk_menu_button_new ();
@@ -240,8 +244,8 @@ month_grid (struct calendar_view *view)
 {
     GtkWidget *grid = gtk_grid_new ();
     gtk_grid_set_column_homogeneous (GTK_GRID (grid), TRUE);
-    gtk_grid_set_row_spacing (GTK_GRID (grid), 5);
-    gtk_grid_set_column_spacing (GTK_GRID (grid), 6);
+    gtk_grid_set_row_spacing (GTK_GRID (grid), 3);
+    gtk_grid_set_column_spacing (GTK_GRID (grid), 4);
     gtk_widget_set_vexpand (grid, TRUE);
     for (int i = 0; i < 7; i++)
     {
@@ -263,27 +267,48 @@ month_grid (struct calendar_view *view)
 }
 
 static GtkWidget *
+date_row (GtkWidget *panel, const char *calendar)
+{
+    GtkWidget *row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
+    gtk_box_append (GTK_BOX (panel), row);
+    label (row, calendar, "caption");
+    GtkWidget *value = label (row, "", "equivalent");
+    gtk_widget_set_hexpand (value, TRUE);
+    gtk_widget_set_halign (value, GTK_ALIGN_END);
+    return value;
+}
+
+static GtkWidget *
 details (struct calendar_view *view)
 {
-    GtkWidget *panel = gtk_box_new (GTK_ORIENTATION_VERTICAL, 4);
-    gtk_widget_add_css_class (panel, "details");
-    gtk_widget_set_size_request (panel, 270, -1);
-    view->weekday = label (panel, "", "name");
-    view->day = label (panel, "", "number");
-    view->solar = label (panel, "", "solar");
-    view->gregorian = label (panel, "", "secondary");
+    GtkWidget *panel = gtk_box_new (GTK_ORIENTATION_VERTICAL, 10);
+    gtk_widget_set_size_request (panel, 228, -1);
+    gtk_widget_set_hexpand (panel, FALSE);
+    GtkWidget *date = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+    gtk_widget_add_css_class (date, "date");
+    gtk_box_append (GTK_BOX (panel), date);
+    view->weekday = label (date, "", "name");
+    view->day = label (date, "", "number");
+    view->solar = label (date, "", "solar");
+
+    GtkWidget *info = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
+    gtk_widget_add_css_class (info, "details");
+    gtk_widget_set_vexpand (info, TRUE);
+    gtk_box_append (GTK_BOX (panel), info);
+    view->gregorian = date_row (info, "میلادی");
     gtk_widget_set_direction (view->gregorian, GTK_TEXT_DIR_LTR);
-    view->lunar = label (panel, "", "secondary");
-    GtkWidget *title = label (panel, "مناسبت‌ها", "events-title");
+    gtk_widget_set_halign (view->gregorian, GTK_ALIGN_START);
+    view->lunar = date_row (info, "قمری");
+    GtkWidget *title = label (info, "مناسبت‌ها", "events-title");
     gtk_label_set_xalign (GTK_LABEL (title), 0);
     GtkWidget *scroll = gtk_scrolled_window_new ();
     gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
     gtk_widget_set_vexpand (scroll, TRUE);
-    gtk_box_append (GTK_BOX (panel), scroll);
+    gtk_box_append (GTK_BOX (info), scroll);
     view->events = gtk_label_new ("");
     gtk_label_set_wrap (GTK_LABEL (view->events), TRUE);
     gtk_label_set_wrap_mode (GTK_LABEL (view->events), PANGO_WRAP_WORD_CHAR);
-    gtk_label_set_max_width_chars (GTK_LABEL (view->events), 24);
+    gtk_label_set_max_width_chars (GTK_LABEL (view->events), 19);
     gtk_label_set_xalign (GTK_LABEL (view->events), 0);
     gtk_label_set_yalign (GTK_LABEL (view->events), 0);
     gtk_label_set_selectable (GTK_LABEL (view->events), TRUE);
@@ -354,7 +379,7 @@ activate (GtkApplication *app, struct calendar_view *view)
     GtkWindow *window = GTK_WINDOW (gtk_application_window_new (app));
     view->window = window;
     g_object_add_weak_pointer (G_OBJECT (window), (gpointer *) &view->window);
-    gtk_window_set_default_size (window, 940, 570);
+    gtk_window_set_default_size (window, 744, 452);
     gtk_widget_add_css_class (GTK_WIDGET (window), "lahzeh");
     GtkWidget *header = gtk_header_bar_new ();
     gtk_window_set_titlebar (window, header);
@@ -366,8 +391,9 @@ activate (GtkApplication *app, struct calendar_view *view)
     gtk_header_bar_pack_start (GTK_HEADER_BAR (header), today);
     g_signal_connect (today, "clicked", G_CALLBACK (go_today), view);
 
-    GtkWidget *body = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-    GtkWidget *calendar = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
+    GtkWidget *body = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
+    gtk_widget_add_css_class (body, "body");
+    GtkWidget *calendar = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
     gtk_widget_add_css_class (calendar, "calendar");
     gtk_box_append (GTK_BOX (calendar), navigation (view));
     gtk_box_append (GTK_BOX (calendar), month_grid (view));
@@ -418,6 +444,12 @@ main (int argc, char **argv)
         g_printerr ("Cannot determine today's date in Asia/Tehran. Check tzdata.\n");
         return EXIT_FAILURE;
     }
+    /* Register the bundled font only for this process, before GTK starts. */
+    char *font = g_build_filename (path, "res", "fonts", "Vazirmatn.ttf", NULL);
+    if (!FcConfigAppFontAddFile (FcConfigGetCurrent (), (const FcChar8 *) font))
+        g_warning ("Cannot load bundled font at %s", font);
+    g_free (font);
+
     GtkApplication *app = gtk_application_new ("io.github.hsabzehmeidani.Lahzeh", 0);
     g_signal_connect (app, "activate", G_CALLBACK (activate), &view);
     guint timer = g_timeout_add_seconds (30, refresh_today, &view);

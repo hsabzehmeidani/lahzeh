@@ -32,10 +32,10 @@ all: $(BUILD_DIR)/lahzeh
 
 gui: $(BUILD_DIR)/lahzeh-gtk
 
-$(GUI_OBJECT): CPPFLAGS += $(shell pkg-config --cflags gtk4)
+$(GUI_OBJECT): CPPFLAGS += $(shell pkg-config --cflags gtk4 fontconfig)
 
 $(BUILD_DIR)/lahzeh-gtk: $(GUI_OBJECT) $(BUILD_DIR)/obj/src/date.o $(BUILD_DIR)/obj/src/event.o $(STATIC_LIB)
-	$(CC) $(CFLAGS) $(LDFLAGS) -o "$@" $^ $(shell pkg-config --libs gtk4) $(LDLIBS)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o "$@" $^ $(shell pkg-config --libs gtk4 fontconfig) $(LDLIBS)
 
 install-gui: gui
 	@set -eu; \
@@ -50,7 +50,7 @@ install-gui: gui
 	    fi; \
 	fi; \
 	install -Dm755 "$(BUILD_DIR)/lahzeh-gtk" "$$bundle/bin/lahzeh-gtk"; \
-	for file in res/lahzeh.css res/events/IR/*.xml COPYING LICENSE; do \
+	for file in res/fonts/Vazirmatn.ttf res/fonts/OFL.txt res/lahzeh.css res/events/IR/*.xml COPYING LICENSE; do \
 	    install -Dm644 "$$file" "$$bundle/$$file"; \
 	done; \
 	install -Dm644 packaging/lahzeh-gtk.desktop "$$prefix/share/applications/lahzeh-gtk.desktop"; \
